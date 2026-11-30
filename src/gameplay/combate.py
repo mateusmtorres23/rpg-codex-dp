@@ -1,11 +1,11 @@
 
-from random import randint
 from time import sleep
 
 from InquirerPy import inquirer
 
 from catalogos import lista_inimigos, lista_itens
 from gameplay import inventario
+from gameplay.comandos_combate import AtaqueBasico, AtaqueEspecial, Esquiva, ResultadoAcao, get_nome
 from models.inimigo import Inimigo
 from models.personagem import Personagem
 from ui.ficha import processar_evolucao
@@ -16,129 +16,28 @@ from utills import digitar, limpar_tela, tempo_digitar
 tempo_digitar(0.02)
 
 
-def get_nome(personagem: Personagem | Inimigo) -> str:
-    if isinstance(personagem, Personagem):
-        return personagem.nick
-    return personagem.nome
+def _exibir_resultado_ataque(resultado: ResultadoAcao) -> bool:
+    for mensagem in resultado.mensagens:
+        digitar(mensagem)
 
-
-def rolar_dado() -> tuple[int, bool]:
-    dado = randint(1, 6)
-    condicao = randint(1, 6)
-    critico = condicao == dado
-    return dado, critico
-
-
-# === DANO E AÇÕES ===
-
-def calc_dano(
-    personagem: Personagem | Inimigo,
-    pericia_principal: str,
-    bonus_extra: bool = False,
-    pericia_secundaria: str | None = None,
-) -> int:
-    multiplicador = equip(personagem, pericia_principal)
-    base = int(
-        personagem.pericias.get(pericia_principal, 0)
-        * 2
-        * multiplicador
-    )
-    dado, critico = rolar_dado()
-    dano_base = base - ((base // (dado + 1)) + 2)
-    dano = dano_base if dano_base > 0 else 1
-
-    if bonus_extra:
-        dano += personagem.pericias.get(pericia_secundaria, 0)
-
-    if critico:
-        dano += dano_base // 2
-        digitar(
-            f"🎲 {personagem.nick} rola 1d6: {dado}; dano = {dano} "
-            "🎉 QUE SORTE, DEU CRÍTICO!"
-        )
+    if resultado.aceita:
+        print()
+        sleep(2)
     else:
-        digitar(f"🎲 {personagem.nick} rola 1d6: {dado}; dano = {dano}")
-
-    return dano
-
-
-def executar_ataque(
-    atacante: Personagem | Inimigo,
-    defensor: Personagem | Inimigo,
-    pericia_principal: str,
-    custo_mana: int,
-    bonus_extra: bool = False,
-    pericia_secundaria: str | None = None,
-) -> bool:
-    if atacante.status["mana"] < custo_mana:
-        digitar("⚠️ Mana insuficiente! Tente outra ação.")
         sleep(1.5)
-        return False
 
-    atacante.status["mana"] -= custo_mana
-
-    if pericia_secundaria:
-        digitar(
-            f"⚔️ {atacante.nick} usou a perícia "
-            f"{pericia_secundaria} no ataque especial!"
-        )
-
-        if bonus_extra:
-            digitar(
-                f"🎯 A perícia escolhida ({pericia_secundaria}) "
-                f"é eficaz contra {defensor.nome}!"
-            )
-        else:
-            digitar(
-                f"💨 A perícia escolhida ({pericia_secundaria}) "
-                "não teve efeito"
-            )
-
-    dano = calc_dano(
-        atacante,
-        pericia_principal,
-        bonus_extra,
-        pericia_secundaria,
-    )
-
-    if isinstance(atacante, Inimigo):
-        dano -= defensor.pericias.get("resistencia", 0) // 4
-
-        if dano < 1:
-            dano = 1
-
-        digitar(f"🛡️ Dano reduzido pela sua resistencia para {dano}!")
-
-    defensor.vida_atual -= dano
-    if defensor.vida_atual < 0:
-        defensor.vida_atual = 0
-
-    tipo_de_ataque = (
-        "ataque especial" if pericia_secundaria else "ataque"
-    )
-
-    digitar(
-        f"\n⚔️  {get_nome(atacante)} fez um {tipo_de_ataque} "
-        f"em {get_nome(defensor)}! causando {dano} de dano!"
-    )
-    digitar(
-        f"❤️  {get_nome(defensor)} agora tem "
-        f"{defensor.vida_atual} HP."
-    )
-    print()
-    sleep(2)
-    return True
+    return resultado.consome_turno
 
 
 def ataque(
     atacante: Personagem | Inimigo,
     defensor: Personagem | Inimigo,
     pericia_principal: str,
+    *,
+    alvo_protegido: bool = False,
 ) -> bool:
-    custo_mana = 5
-    return executar_ataque(
-        atacante, defensor, pericia_principal, custo_mana
-    )
+    comando = AtaqueBasico(atacante, defensor, pericia_principal, alvo_protegido)
+    return _exibir_resultado_ataque(comando.executar())
 
 
 def ataque_especial(
@@ -147,53 +46,16 @@ def ataque_especial(
     pericia_principal: str,
     pericia_secundaria: str,
 ) -> bool:
-    custo_especial = 10
-
-    acertou_fraqueza = pericia_secundaria in getattr(
-        defensor, "fraquezas", []
-    )
-
-    return executar_ataque(
-        atacante,
-        defensor,
-        pericia_principal,
-        custo_especial,
-        bonus_extra=acertou_fraqueza,
-        pericia_secundaria=pericia_secundaria,
-    )
+    comando = AtaqueEspecial(atacante, defensor, pericia_principal, pericia_secundaria)
+    return _exibir_resultado_ataque(comando.executar())
 
 
-def esquivar(personagem: Personagem, mana_max: int) -> bool:
-    acrobacia = personagem.pericias.get("acrobacia", 0)
-    dado = randint(1, 20)
-    total = dado + acrobacia
-
-    digitar(
-        f"🤸 {personagem.nick} tenta se esquivar! "
-        f"Rolagem: {dado} + Acrobacia: ({acrobacia}) = {total}"
-    )
-    sleep(2)
-
-    if total >= 15:
-        recuperado = 5
-        personagem.status["mana"] += recuperado
-
-        if personagem.status["mana"] > mana_max:
-            personagem.status["mana"] = mana_max
-
-        digitar(
-            "✅ Esquiva bem-sucedida! "
-            f"você recuperou {recuperado} de mana."
-        )
+def esquivar(personagem: Personagem, mana_max: int) -> ResultadoAcao:
+    resultado = Esquiva(personagem, mana_max).executar()
+    for mensagem in resultado.mensagens:
+        digitar(mensagem)
         sleep(2)
-        return True
-
-    digitar(
-        "❌ Esquiva falhou! Você não foi agil o suficiente "
-        "e nem conseguiu recuperar mana."
-    )
-    sleep(2)
-    return False
+    return resultado
 
 
 # === PARTE VISUAL ===
@@ -321,47 +183,16 @@ def inv(personagem: Personagem, mana_max: int) -> None:
 
 # === FUNÇÕES COMPLEMENTARES ===
 
-def equip(
-    personagem: Personagem | Inimigo,
-    pericia_principal: str,
-) -> float:
-    if not hasattr(personagem, "equipamento"):
-        return 1
-
-    # A leitura do campo "equipado" é a mesma da implementação original.
-    arma = inventario.equipamento.itens["Mãos"]["equipado"]
-
-    if not arma:
-        if pericia_principal == "mano a mano":
-            digitar(
-                "❌Você não tinha uma arma adequada pra esse tipo de "
-                "ataque equipada e teve que dar um soco, dano reduzido"
-            )
-        if pericia_principal == "mira":
-            digitar(
-                "❌Você não tinha uma arma adequada pra esse tipo de "
-                "ataque equipada ent pegou uma pedra no chão e jogou, "
-                "dano reduzido"
-            )
-        return 0.5
-
-    efeitos = getattr(arma, "efeitos", [])
-    pericias_arma = [efeito[0] for efeito in efeitos]
-
-    if pericia_principal in pericias_arma:
-        return 1
-
-    return 0.5
-
-
 def xp(personagem: Personagem, inimigo: Inimigo) -> None:
     xp_ganho = inimigo.xp
     personagem.xp += xp_ganho
     digitar(f"Você ganhou {xp_ganho} de xp")
 
 
-def adv_IA(inimigo: Inimigo, jogador: Personagem) -> None:
-    ataque(inimigo, jogador, "mano a mano")
+def adv_IA(
+    inimigo: Inimigo, jogador: Personagem, *, alvo_protegido: bool = False
+) -> None:
+    ataque(inimigo, jogador, "mano a mano", alvo_protegido=alvo_protegido)
 
 
 # === INTERAÇÃO COM O JOGADOR ===
@@ -399,7 +230,7 @@ def acoes(
             return True
 
         if valor == "Esquivar":
-            return esquivar(personagem, mana_max)
+            return esquivar(personagem, mana_max).protege_turno_inimigo
 
     return False
 
@@ -413,6 +244,7 @@ def loop_principal(
     tabelas(personagem, inimigo)
     print()
 
+    alvo_protegido = False
     while True:
         escolha = inquirer.select(
             message="Qual a sua próxima ação:",
@@ -475,8 +307,11 @@ def loop_principal(
             valor_acao = (escolha, alcance, pericia)
 
         elif escolha == "Esquivar":
-            sucesso = esquivar(personagem, mana_max)
-            break
+            resultado = esquivar(personagem, mana_max)
+            alvo_protegido = resultado.protege_turno_inimigo
+            if resultado.consome_turno:
+                break
+            continue
 
         elif escolha == "Inventário":
             inv(personagem, mana_max)
@@ -497,7 +332,7 @@ def loop_principal(
         sleep(2)
 
     if inimigo.vida_atual > 0:
-        adv_IA(inimigo, personagem)
+        adv_IA(inimigo, personagem, alvo_protegido=alvo_protegido)
 
 
 # === FUNÇÃO DO COMBATE ===
