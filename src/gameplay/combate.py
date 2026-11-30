@@ -15,6 +15,7 @@ from gameplay.comandos_combate import (
     UsarItem,
     get_nome,
 )
+from gameplay.mediador_combate import MediadorCombate
 from models.inimigo import Inimigo
 from models.personagem import Personagem
 from ui.ficha import processar_evolucao
@@ -127,11 +128,11 @@ def xp(personagem: Personagem, inimigo: Inimigo) -> None:
     digitar(f"Você ganhou {xp_ganho} de xp")
 
 
-def adv_IA(
-    inimigo: Inimigo, jogador: Personagem, *, alvo_protegido: bool = False
-) -> None:
-    comando = AtaqueBasico(inimigo, jogador, "mano a mano", alvo_protegido=alvo_protegido)
-    _exibir_resultado(comando.executar())
+def _selecionar_comando_ia(
+    inimigo: Inimigo, personagem: Personagem, alvo_protegido: bool
+) -> AtaqueBasico:
+    """Seleciona o ataque corpo a corpo que o Mediator executará."""
+    return AtaqueBasico(inimigo, personagem, "mano a mano", alvo_protegido=alvo_protegido)
 
 
 def _selecionar_comando(
@@ -188,21 +189,13 @@ def loop_principal(
     inimigo: Inimigo,
     mana_max: int,
 ) -> None:
+    """Prepara a tela e delega a execução da rodada ao Mediator."""
     limpar_tela()
     tabelas(personagem, inimigo)
     print()
 
-    while personagem.vida_atual > 0 and inimigo.vida_atual > 0:
-        comando = _selecionar_comando(personagem, inimigo, mana_max)
-        if comando is None:
-            continue
-
-        resultado = comando.executar()
-        _exibir_resultado(resultado)
-        if resultado.consome_turno:
-            if personagem.vida_atual > 0 and inimigo.vida_atual > 0:
-                adv_IA(inimigo, personagem, alvo_protegido=resultado.protege_turno_inimigo)
-            return
+    mediador = MediadorCombate(_selecionar_comando, _selecionar_comando_ia, _exibir_resultado)
+    mediador.executar_rodada(personagem, inimigo, mana_max)
 
 
 # === FUNÇÃO DO COMBATE ===
