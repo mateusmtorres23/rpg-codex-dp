@@ -7,6 +7,7 @@ from rich import print
 import gameplay.inventario as inventario
 import story.jogo1 as jogo1
 from catalogos import lista_itens
+from gameplay.pilhas import adicionar_ou_incrementar_item
 
 
 def lore_11_andar(personagem):
@@ -52,8 +53,8 @@ def lore_11_andar(personagem):
 
 def lore_recompensa001(personagem):
     os.system('cls' if os.name == 'nt' else 'clear')
-    personagem.inventario[0].qtd += 3
-    personagem.inventario[1].qtd += 3
+    adicionar_ou_incrementar_item(personagem, lista_itens[0], 3)
+    adicionar_ou_incrementar_item(personagem, lista_itens[1], 3)
     personagem.inventario.append(lista_itens[79])
 
     item_escolhido001 = ''
@@ -218,8 +219,8 @@ def lore_12_andar(personagem):
 
 def lore_recompensa002(personagem):
     os.system('cls' if os.name == 'nt' else 'clear')
-    personagem.inventario[0].qtd += 3
-    personagem.inventario[1].qtd += 3
+    adicionar_ou_incrementar_item(personagem, lista_itens[0], 3)
+    adicionar_ou_incrementar_item(personagem, lista_itens[1], 3)
 
     chance = random.random()
     if chance < 0.4:

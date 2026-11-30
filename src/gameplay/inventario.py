@@ -95,8 +95,6 @@ def interface_inv(personagem: Personagem) -> None:
 
     equips(personagem)
 
-    print(personagem.inventario[0].nome)
-
     personagem.equipamento = equipamento
 
     disponiveis: list[Item] = []

@@ -7,6 +7,7 @@ from rich import print
 import gameplay.inventario as inventario
 from catalogos import lista_inimigos, lista_itens
 from gameplay.combate import combate
+from gameplay.pilhas import adicionar_ou_incrementar_item, criar_pilha, encontrar_pilha
 from models.inimigo import Inimigo
 from models.item import Item
 from models.personagem import Personagem
@@ -36,45 +37,15 @@ def _abrir_inventario(personagem: Personagem) -> None:
     print()
 
 
-def _encontrar_item(personagem: Personagem, item_base: Item) -> Item | None:
-    for item in personagem.inventario:
-        if item is item_base or item.nome == item_base.nome:
-            return item
-    return None
-
-
-def _criar_pilha_item(item_base: Item, quantidade: int) -> Item:
-    return Item(
-        nome=item_base.nome,
-        efeitos=[efeito.copy() for efeito in item_base.efeitos],
-        descricao=item_base.descricao,
-        qtd=quantidade,
-        categoria=item_base.categoria,
-    )
-
-
-def _adicionar_ou_incrementar_item(
-    personagem: Personagem,
-    item_base: Item,
-    quantidade: int,
-) -> None:
-    existente = _encontrar_item(personagem, item_base)
-    if existente is not None:
-        existente.qtd += quantidade
-        return
-
-    personagem.inventario.append(_criar_pilha_item(item_base, quantidade))
-
-
 def _garantir_item_inicial(
     personagem: Personagem,
     item_base: Item,
     quantidade: int | None = None,
 ) -> None:
-    existente = _encontrar_item(personagem, item_base)
+    existente = encontrar_pilha(personagem, item_base)
     if existente is None:
         qtd_inicial = quantidade if quantidade is not None else item_base.qtd
-        personagem.inventario.append(_criar_pilha_item(item_base, qtd_inicial))
+        personagem.inventario.append(criar_pilha(item_base, qtd_inicial))
         return
 
     if quantidade is not None and existente.qtd < quantidade:
@@ -253,8 +224,8 @@ def lore_recompensa001(personagem):
         tempo_digitar(0)
     personagem.checkpoint += 1
 
-    _adicionar_ou_incrementar_item(personagem, lista_itens[0], 1)
-    _adicionar_ou_incrementar_item(personagem, lista_itens[1], 1)
+    adicionar_ou_incrementar_item(personagem, lista_itens[0], 1)
+    adicionar_ou_incrementar_item(personagem, lista_itens[1], 1)
     personagem.inventario.append(lista_itens[24])
 
     if personagem.raca == 'elfo':
@@ -407,8 +378,8 @@ def lore_2_andar(personagem):
 
 def lore_recompensa002(personagem):
     limpar_tela()
-    _adicionar_ou_incrementar_item(personagem, lista_itens[0], 1)
-    _adicionar_ou_incrementar_item(personagem, lista_itens[1], 1)
+    adicionar_ou_incrementar_item(personagem, lista_itens[0], 1)
+    adicionar_ou_incrementar_item(personagem, lista_itens[1], 1)
     if personagem.checkpoint >= 1:
         tempo_digitar(0)
     personagem.checkpoint += 1
@@ -683,8 +654,8 @@ def lore_4_andar(personagem):
 
 def lore_recompensa003(personagem):
     limpar_tela()
-    _adicionar_ou_incrementar_item(personagem, lista_itens[0], 2)
-    _adicionar_ou_incrementar_item(personagem, lista_itens[1], 2)
+    adicionar_ou_incrementar_item(personagem, lista_itens[0], 2)
+    adicionar_ou_incrementar_item(personagem, lista_itens[1], 2)
     if personagem.checkpoint >= 3:
         tempo_digitar(0)
     personagem.checkpoint+=1
@@ -844,8 +815,8 @@ def lore_recompensa004(personagem):
     if personagem.checkpoint >= 5:
         tempo_digitar(0)
     personagem.checkpoint+=1
-    _adicionar_ou_incrementar_item(personagem, lista_itens[0], 5)
-    _adicionar_ou_incrementar_item(personagem, lista_itens[1], 5)
+    adicionar_ou_incrementar_item(personagem, lista_itens[0], 5)
+    adicionar_ou_incrementar_item(personagem, lista_itens[1], 5)
 
     item_escolhido003 = ''
     
