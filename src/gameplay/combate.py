@@ -184,19 +184,11 @@ def _selecionar_comando(
     return AtaqueEspecial(personagem, inimigo, pericia_principal, pericia)
 
 
-def loop_principal(
-    personagem: Personagem,
-    inimigo: Inimigo,
-    mana_max: int,
-) -> None:
-    """Prepara a tela e delega a execução da rodada ao Mediator."""
+def _preparar_rodada(personagem: Personagem, inimigo: Inimigo) -> None:
+    """Atualiza a tela antes de o Mediator solicitar uma ação."""
     limpar_tela()
     tabelas(personagem, inimigo)
     print()
-
-    mediador = MediadorCombate(_selecionar_comando, _selecionar_comando_ia, _exibir_resultado)
-    mediador.executar_rodada(personagem, inimigo, mana_max)
-
 
 # === FUNÇÃO DO COMBATE ===
 
@@ -230,24 +222,26 @@ def combate(
     )
     sleep(2)
 
-    while personagem.vida_atual > 0 and inimigo.vida_atual > 0:
-        loop_principal(personagem, inimigo, 100)
+    mediador = MediadorCombate(
+        _selecionar_comando,
+        _selecionar_comando_ia,
+        _exibir_resultado,
+        preparar_rodada=_preparar_rodada,
+    )
+    vencedor = mediador.executar(personagem, inimigo, 100)
 
-    if personagem.vida_atual > 0:
+    if vencedor is personagem:
         digitar(f"\n🏆 {personagem.nick} venceu o combate!")
         xp(personagem, inimigo)
         processar_evolucao(personagem)
         sleep(3)
         limpar_tela()
-        return personagem
-
-    if inimigo.vida_atual > 0:
+    elif vencedor is inimigo:
         digitar(f"\n💀 {personagem.nick} foi derrotado na torre...")
         sleep(3)
         limpar_tela()
-        return inimigo
 
-    return None
+    return vencedor
 
 
 # === EXEMPLO DE EXECUÇÃO ===
