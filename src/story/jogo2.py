@@ -67,11 +67,13 @@ def lore_6_andar(personagem):
         ).execute()
 
         if opcao == "⚔️ Iniciar combate direto":
-            vencedor = combate(personagem, lista_inimigos[4]) 
+            vencedor = combate(personagem, lista_inimigos[4])
             if vencedor == personagem:
                 lore_recompensa001(personagem)
                 lore_pos_6andar(personagem)
-                break
+            else:
+                jogo1.lore_introducao(personagem)
+            break
 
         elif opcao == "👣 Tentar se esgueirar pelas sombras (requer furtividade)":
             if personagem.pericias.get('furtividade', 0) >= 20:
@@ -81,11 +83,13 @@ def lore_6_andar(personagem):
                 break
             else:
                 digitar("Um ruído leve alerta as sentinelas. Combate é iniciado com desvantagem.")
-                vencedor = combate(personagem, lista_inimigos[4]) 
+                vencedor = combate(personagem, lista_inimigos[4])
                 if vencedor == personagem:
                     lore_recompensa001(personagem)
                     lore_pos_6andar(personagem)
-                    break
+                else:
+                    jogo1.lore_introducao(personagem)
+                break
 
         elif opcao == "🎒 Investigar Inventário":
             inventario.interface_inv(personagem)
@@ -177,21 +181,26 @@ def lore_7_andar(personagem):
                 time.sleep(3)
                 lore_recompensa002(personagem)
                 lore_pos_7andar(personagem)
+                break
 
             else:
                 #VANTAGEM PRO INIMIGO
-                vencedor = combate(personagem, lista_inimigos[5]) 
+                vencedor = combate(personagem, lista_inimigos[5])
                 if vencedor == personagem:
                     lore_recompensa002(personagem)
                     lore_pos_7andar(personagem)
+                else:
+                    jogo1.lore_introducao(personagem)
+                break
 
         elif opcao == "⚔️ Iniciar combate direto":
-            vencedor = combate(personagem, lista_inimigos[4]) 
+            vencedor = combate(personagem, lista_inimigos[4])
             if vencedor == personagem:
                 lore_recompensa002(personagem)
                 lore_pos_7andar(personagem)
-                break
-            print()
+            else:
+                jogo1.lore_introducao(personagem)
+            break
 
         elif opcao == "🎒 Investigar Inventário":
             inventario.interface_inv(personagem)
@@ -576,25 +585,30 @@ def lore_9_andar(personagem):
         ).execute()
 
         if opcao == "⚔️ Iniciar combate direto":
-            vencedor = combate(personagem, lista_inimigos[4]) 
+            vencedor = combate(personagem, lista_inimigos[4])
             if vencedor == personagem:
                 lore_recompensa004(personagem)
-                break
-                print()
+            else:
+                jogo1.lore_introducao(personagem)
+            break
 
         elif opcao == "👣 Tentar derrotar algum inimigo de surpresa enquanto você tenta blefar sobre sua existência (Requer perícia de blefe)":
             if personagem.pericias['blefe'] > 20:
                 #-1 inimigo
-                vencedor = combate(personagem, lista_inimigos[5]) 
+                vencedor = combate(personagem, lista_inimigos[5])
                 if vencedor == personagem:
                     lore_recompensa004(personagem)
-                    print()
+                else:
+                    jogo1.lore_introducao(personagem)
+                break
             else:
                 #Tenta blefar com os inimigos e toma no cu
-                vencedor = combate(personagem, lista_inimigos[5]) 
+                vencedor = combate(personagem, lista_inimigos[5])
                 if vencedor == personagem:
                     lore_recompensa004(personagem)
-                    print()
+                else:
+                    jogo1.lore_introducao(personagem)
+                break
 
         elif opcao == "🎒 Investigar Inventário":
             inventario.interface_inv(personagem)
