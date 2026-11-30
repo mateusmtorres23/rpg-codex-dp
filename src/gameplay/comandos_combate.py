@@ -6,6 +6,7 @@ from typing import Protocol
 
 from gameplay import inventario
 from models.inimigo import Inimigo
+from models.item import Item
 from models.personagem import Personagem
 
 
@@ -96,6 +97,48 @@ class Esquiva:
             ),
             protege_turno_inimigo=True,
         )
+
+
+@dataclass
+class UsarItem:
+    """Aplica os efeitos de uma unidade e encerra a vez quando aceita."""
+
+    personagem: Personagem
+    item: Item
+    mana_max: int
+
+    def executar(self) -> ResultadoAcao:
+        personagem = self.personagem
+        item = self.item
+        if (
+            item not in personagem.inventario
+            or item.qtd <= 0
+            or item.categoria.casefold() != "utilizaveis"
+            or not item.efeitos
+            or any(
+                len(efeito) != 2
+                or not isinstance(efeito[0], str)
+                or not isinstance(efeito[1], int)
+                or efeito[0] == "analise"
+                or (efeito[0] != "vida_atual" and efeito[0] not in personagem.status)
+                for efeito in item.efeitos
+            )
+        ):
+            return ResultadoAcao(False, False, ("Este item não pode ser usado em combate.",))
+
+        for atributo, modificador in item.efeitos:
+            if atributo == "vida_atual":
+                personagem.vida_atual = min(personagem.status["hp"], personagem.vida_atual + modificador)
+            elif atributo == "mana":
+                personagem.status["mana"] = min(self.mana_max, personagem.status["mana"] + modificador)
+            else:
+                personagem.status[atributo] += modificador
+
+        item.qtd -= 1
+        if item.qtd == 0:
+            personagem.inventario.remove(item)
+
+        return ResultadoAcao(True, True, (f"{personagem.nick} usou {item.nome}.", item.descricao))
 
 
 def get_nome(personagem: Personagem | Inimigo) -> str:
