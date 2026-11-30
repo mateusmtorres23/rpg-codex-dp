@@ -8,6 +8,7 @@ import gameplay.inventario as inventario
 from catalogos import lista_inimigos, lista_itens
 from gameplay.combate import combate
 from models.inimigo import Inimigo
+from models.item import Item
 from models.personagem import Personagem
 from story.narrativa import (
     Acao,
@@ -35,20 +36,64 @@ def _abrir_inventario(personagem: Personagem) -> None:
     print()
 
 
+def _encontrar_item(personagem: Personagem, item_base: Item) -> Item | None:
+    for item in personagem.inventario:
+        if item is item_base or item.nome == item_base.nome:
+            return item
+    return None
+
+
+def _criar_pilha_item(item_base: Item, quantidade: int) -> Item:
+    return Item(
+        nome=item_base.nome,
+        efeitos=[efeito.copy() for efeito in item_base.efeitos],
+        descricao=item_base.descricao,
+        qtd=quantidade,
+        categoria=item_base.categoria,
+    )
+
+
+def _adicionar_ou_incrementar_item(
+    personagem: Personagem,
+    item_base: Item,
+    quantidade: int,
+) -> None:
+    existente = _encontrar_item(personagem, item_base)
+    if existente is not None:
+        existente.qtd += quantidade
+        return
+
+    personagem.inventario.append(_criar_pilha_item(item_base, quantidade))
+
+
+def _garantir_item_inicial(
+    personagem: Personagem,
+    item_base: Item,
+    quantidade: int | None = None,
+) -> None:
+    existente = _encontrar_item(personagem, item_base)
+    if existente is None:
+        qtd_inicial = quantidade if quantidade is not None else item_base.qtd
+        personagem.inventario.append(_criar_pilha_item(item_base, qtd_inicial))
+        return
+
+    if quantidade is not None and existente.qtd < quantidade:
+        existente.qtd = quantidade
+
+
 def _preparar_introducao(personagem: Personagem) -> None:
     print()
-    if not personagem.inventario:
-        personagem.inventario.append(lista_itens[0])
-        personagem.inventario[0].qtd = 5
-        personagem.inventario.append(lista_itens[1])
-        personagem.inventario[1].qtd = 5
+    _garantir_item_inicial(personagem, lista_itens[0], quantidade=5)
+    _garantir_item_inicial(personagem, lista_itens[1], quantidade=5)
 
-        if personagem.raca == 'elfo':
-            personagem.inventario.append(lista_itens[21])
-        elif personagem.raca == 'humano':
-            personagem.inventario.append(lista_itens[22])
-        elif personagem.raca == 'draconiano':
-            personagem.inventario.append(lista_itens[23])
+    itens_por_raca = {
+        "elfo": lista_itens[21],
+        "humano": lista_itens[22],
+        "draconiano": lista_itens[23],
+    }
+    item_inicial = itens_por_raca.get(personagem.raca)
+    if item_inicial is not None:
+        _garantir_item_inicial(personagem, item_inicial)
 
 
 def _preparar_1_andar(personagem: Personagem) -> None:
@@ -208,8 +253,8 @@ def lore_recompensa001(personagem):
         tempo_digitar(0)
     personagem.checkpoint += 1
 
-    personagem.inventario[0].qtd += 1
-    personagem.inventario[1].qtd += 1
+    _adicionar_ou_incrementar_item(personagem, lista_itens[0], 1)
+    _adicionar_ou_incrementar_item(personagem, lista_itens[1], 1)
     personagem.inventario.append(lista_itens[24])
 
     if personagem.raca == 'elfo':
@@ -348,6 +393,7 @@ def lore_2_andar(personagem):
                 print()
             else:
                 lore_introducao(personagem)
+            break
 
 
         elif opcao == "⚡ Tentar Estabilizar o ambiente — Usar parte da sua energia para reconfigurar o campo ao seu redor, reduzindo a agressividade do inimigo. [Pontos de diplomacia necessários: 12]" and personagem.pericias['diplomacia'] >= 12:
@@ -361,8 +407,8 @@ def lore_2_andar(personagem):
 
 def lore_recompensa002(personagem):
     limpar_tela()
-    personagem.inventario[0].qtd += 1
-    personagem.inventario[1].qtd += 1
+    _adicionar_ou_incrementar_item(personagem, lista_itens[0], 1)
+    _adicionar_ou_incrementar_item(personagem, lista_itens[1], 1)
     if personagem.checkpoint >= 1:
         tempo_digitar(0)
     personagem.checkpoint += 1
@@ -626,9 +672,9 @@ def lore_4_andar(personagem):
             if vencedor == personagem:
                 lore_recompensa003(personagem)
                 lore_pos_4andar(personagem)
-                break
             else:
                 lore_introducao(personagem)
+            break
 
         elif opcao == "🎒 Investigar Inventário":
             limpar_tela()
@@ -637,8 +683,8 @@ def lore_4_andar(personagem):
 
 def lore_recompensa003(personagem):
     limpar_tela()
-    personagem.inventario[0].qtd += 2
-    personagem.inventario[1].qtd += 2
+    _adicionar_ou_incrementar_item(personagem, lista_itens[0], 2)
+    _adicionar_ou_incrementar_item(personagem, lista_itens[1], 2)
     if personagem.checkpoint >= 3:
         tempo_digitar(0)
     personagem.checkpoint+=1
@@ -781,10 +827,12 @@ def lore_5_andar(personagem):
             mostrar_status(personagem)
             input("\nPressione ENTER para voltar...")
         elif opcao == "⚔️ Iniciar combate - Enfrentar Kairon, o Guardião do Abismo, na arena digital.":
-            vencedor = combate(personagem, lista_inimigos[3]) 
+            vencedor = combate(personagem, lista_inimigos[3])
             if vencedor == personagem:
-                lore_recompensa004(personagem) 
-                break
+                lore_recompensa004(personagem)
+            else:
+                lore_introducao(personagem)
+            break
 
         elif opcao == "🎒 Investigar Inventário":
             limpar_tela()
@@ -796,8 +844,8 @@ def lore_recompensa004(personagem):
     if personagem.checkpoint >= 5:
         tempo_digitar(0)
     personagem.checkpoint+=1
-    personagem.inventario[0].qtd += 5
-    personagem.inventario[1].qtd += 5
+    _adicionar_ou_incrementar_item(personagem, lista_itens[0], 5)
+    _adicionar_ou_incrementar_item(personagem, lista_itens[1], 5)
 
     item_escolhido003 = ''
     
