@@ -226,7 +226,7 @@ def executar_ataque(
         if bonus_extra:
             mensagens.append(
                 f"🎯 A perícia escolhida ({pericia_secundaria}) "
-                f"é eficaz contra {defensor.nome}!"
+                f"é eficaz contra {get_nome(defensor)}!"
             )
         else:
             mensagens.append(
