@@ -10,6 +10,7 @@ import story.jogo1 as jogo1
 import story.jogo3 as jogo3
 from catalogos import lista_inimigos, lista_itens
 from gameplay.combate import combate
+from gameplay.pilhas import definir_quantidade_item
 from ui.ficha import mostrar_status
 from utills import digitar, limpar_tela
 
@@ -105,8 +106,8 @@ def lore_recompensa001(personagem):
     print("[bold purple][Sistema] 🪙   RECOMPENSAS: \nXp: [300] \nPoção de cura [2]\nPoção de mana [2][/bold purple]")
     digitar('\nPressione ENTER para prosseguir...')
     input()
-    personagem.inventario[0].qtd = 2
-    personagem.inventario[1].qtd = 2
+    definir_quantidade_item(personagem, lista_itens[0], 2)
+    definir_quantidade_item(personagem, lista_itens[1], 2)
 
 def lore_pos_6andar(personagem):
     limpar_tela()
@@ -214,8 +215,8 @@ def lore_recompensa002(personagem):
     limpar_tela()
     item_escolhido001 = ''
 
-    personagem.inventario[0].qtd = 2
-    personagem.inventario[1].qtd = 2
+    definir_quantidade_item(personagem, lista_itens[0], 2)
+    definir_quantidade_item(personagem, lista_itens[1], 2)
 
     if personagem.raca == 'elfo':
         while True:
@@ -622,8 +623,8 @@ def lore_recompensa004(personagem):
     limpar_tela()
     item_escolhido002 = ''
 
-    personagem.inventario[0].qtd = 3
-    personagem.inventario[1].qtd = 3
+    definir_quantidade_item(personagem, lista_itens[0], 3)
+    definir_quantidade_item(personagem, lista_itens[1], 3)
 
     if personagem.raca == 'elfo':
         while True:
@@ -768,8 +769,8 @@ def lore_10_andar(personagem):
 
 def lore_recompensa005(personagem):
     limpar_tela()
-    personagem.inventario[0].qtd = 5
-    personagem.inventario[1].qtd = 5
+    definir_quantidade_item(personagem, lista_itens[0], 5)
+    definir_quantidade_item(personagem, lista_itens[1], 5)
 
     item_escolhido003 = ''
     

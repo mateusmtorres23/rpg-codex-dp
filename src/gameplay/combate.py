@@ -1,11 +1,20 @@
 
-from random import randint
 from time import sleep
 
 from InquirerPy import inquirer
+from InquirerPy.base.control import Choice
 
 from catalogos import lista_inimigos, lista_itens
 from gameplay import inventario
+from gameplay.comandos_combate import (
+    AtaqueBasico,
+    AtaqueEspecial,
+    ComandoCombate,
+    Esquiva,
+    ResultadoAcao,
+    UsarItem,
+    get_nome,
+)
 from models.inimigo import Inimigo
 from models.personagem import Personagem
 from ui.ficha import processar_evolucao
@@ -16,184 +25,15 @@ from utills import digitar, limpar_tela, tempo_digitar
 tempo_digitar(0.02)
 
 
-def get_nome(personagem: Personagem | Inimigo) -> str:
-    if isinstance(personagem, Personagem):
-        return personagem.nick
-    return personagem.nome
+def _exibir_resultado(resultado: ResultadoAcao) -> None:
+    for mensagem in resultado.mensagens:
+        digitar(mensagem)
 
-
-def rolar_dado() -> tuple[int, bool]:
-    dado = randint(1, 6)
-    condicao = randint(1, 6)
-    critico = condicao == dado
-    return dado, critico
-
-
-# === DANO E AÇÕES ===
-
-def calc_dano(
-    personagem: Personagem | Inimigo,
-    pericia_principal: str,
-    bonus_extra: bool = False,
-    pericia_secundaria: str | None = None,
-) -> int:
-    multiplicador = equip(personagem, pericia_principal)
-    base = int(
-        personagem.pericias.get(pericia_principal, 0)
-        * 2
-        * multiplicador
-    )
-    dado, critico = rolar_dado()
-    dano_base = base - ((base // (dado + 1)) + 2)
-    dano = dano_base if dano_base > 0 else 1
-
-    if bonus_extra:
-        dano += personagem.pericias.get(pericia_secundaria, 0)
-
-    if critico:
-        dano += dano_base // 2
-        digitar(
-            f"🎲 {personagem.nick} rola 1d6: {dado}; dano = {dano} "
-            "🎉 QUE SORTE, DEU CRÍTICO!"
-        )
-    else:
-        digitar(f"🎲 {personagem.nick} rola 1d6: {dado}; dano = {dano}")
-
-    return dano
-
-
-def executar_ataque(
-    atacante: Personagem | Inimigo,
-    defensor: Personagem | Inimigo,
-    pericia_principal: str,
-    custo_mana: int,
-    bonus_extra: bool = False,
-    pericia_secundaria: str | None = None,
-) -> bool:
-    if atacante.status["mana"] < custo_mana:
-        digitar("⚠️ Mana insuficiente! Tente outra ação.")
-        sleep(1.5)
-        return False
-
-    atacante.status["mana"] -= custo_mana
-
-    if pericia_secundaria:
-        digitar(
-            f"⚔️ {atacante.nick} usou a perícia "
-            f"{pericia_secundaria} no ataque especial!"
-        )
-
-        if bonus_extra:
-            digitar(
-                f"🎯 A perícia escolhida ({pericia_secundaria}) "
-                f"é eficaz contra {defensor.nome}!"
-            )
-        else:
-            digitar(
-                f"💨 A perícia escolhida ({pericia_secundaria}) "
-                "não teve efeito"
-            )
-
-    dano = calc_dano(
-        atacante,
-        pericia_principal,
-        bonus_extra,
-        pericia_secundaria,
-    )
-
-    if isinstance(atacante, Inimigo):
-        dano -= defensor.pericias.get("resistencia", 0) // 4
-
-        if dano < 1:
-            dano = 1
-
-        digitar(f"🛡️ Dano reduzido pela sua resistencia para {dano}!")
-
-    defensor.vida_atual -= dano
-    if defensor.vida_atual < 0:
-        defensor.vida_atual = 0
-
-    tipo_de_ataque = (
-        "ataque especial" if pericia_secundaria else "ataque"
-    )
-
-    digitar(
-        f"\n⚔️  {get_nome(atacante)} fez um {tipo_de_ataque} "
-        f"em {get_nome(defensor)}! causando {dano} de dano!"
-    )
-    digitar(
-        f"❤️  {get_nome(defensor)} agora tem "
-        f"{defensor.vida_atual} HP."
-    )
-    print()
-    sleep(2)
-    return True
-
-
-def ataque(
-    atacante: Personagem | Inimigo,
-    defensor: Personagem | Inimigo,
-    pericia_principal: str,
-) -> bool:
-    custo_mana = 5
-    return executar_ataque(
-        atacante, defensor, pericia_principal, custo_mana
-    )
-
-
-def ataque_especial(
-    atacante: Personagem | Inimigo,
-    defensor: Personagem | Inimigo,
-    pericia_principal: str,
-    pericia_secundaria: str,
-) -> bool:
-    custo_especial = 10
-
-    acertou_fraqueza = pericia_secundaria in getattr(
-        defensor, "fraquezas", []
-    )
-
-    return executar_ataque(
-        atacante,
-        defensor,
-        pericia_principal,
-        custo_especial,
-        bonus_extra=acertou_fraqueza,
-        pericia_secundaria=pericia_secundaria,
-    )
-
-
-def esquivar(personagem: Personagem, mana_max: int) -> bool:
-    acrobacia = personagem.pericias.get("acrobacia", 0)
-    dado = randint(1, 20)
-    total = dado + acrobacia
-
-    digitar(
-        f"🤸 {personagem.nick} tenta se esquivar! "
-        f"Rolagem: {dado} + Acrobacia: ({acrobacia}) = {total}"
-    )
-    sleep(2)
-
-    if total >= 15:
-        recuperado = 5
-        personagem.status["mana"] += recuperado
-
-        if personagem.status["mana"] > mana_max:
-            personagem.status["mana"] = mana_max
-
-        digitar(
-            "✅ Esquiva bem-sucedida! "
-            f"você recuperou {recuperado} de mana."
-        )
+    if resultado.aceita:
+        print()
         sleep(2)
-        return True
-
-    digitar(
-        "❌ Esquiva falhou! Você não foi agil o suficiente "
-        "e nem conseguiu recuperar mana."
-    )
-    sleep(2)
-    return False
+    else:
+        sleep(1.5)
 
 
 # === PARTE VISUAL ===
@@ -260,99 +100,26 @@ def tabelas(personagem: Personagem, inimigo: Inimigo) -> None:
     print("-" * 35 + " " * 25 + "-" * 35)
 
 
-def inv(personagem: Personagem, mana_max: int) -> None:
-    lista_nome = [item.nome for item in personagem.inventario]
-
-    print("-" * 35)
-
-    if len(lista_nome) != 0:
-        lista_nome.append("Sair")
-
-        escolha = inquirer.select(
-            message="Itens no inventário: ",
-            choices=lista_nome,
-        ).execute()
-
-        if escolha == "Sair":
-            return
-
-        confirmar = inquirer.confirm(
-            message="Você deseja usar o item ?"
-        ).execute()
-
-        if confirmar:
-            numero = lista_nome.index(escolha)
-
-            if personagem.inventario[numero].categoria == "Utilizaveis":
-                personagem.inventario[numero].qtd -= 1
-                efeitos = personagem.inventario[numero].efeitos
-                descricao = personagem.inventario[numero].descricao
-
-                for efeito in efeitos:
-                    if efeito[0] == "vida_atual":
-                        personagem.vida_atual += efeito[1]
-                        digitar(
-                            f"💊 {personagem.nick} recuperou "
-                            f"{efeito[1]} de HP!"
-                        )
-
-                        if personagem.vida_atual > personagem.status["hp"]:
-                            personagem.vida_atual = personagem.status["hp"]
-
-                        digitar(descricao)
-                        sleep(2)
-                    else:
-                        personagem.status[efeito[0]] += efeito[1]
-                        digitar(descricao)
-                        sleep(2)
-
-                    if personagem.status["mana"] > mana_max:
-                        personagem.status["mana"] = mana_max
-            else:
-                print("Este item não é um utilizavel!")
-                input("Pressione enter para voltar...")
-                inv(personagem, mana_max)
-
-        print("-" * 35)
-    else:
+def _selecionar_item(personagem: Personagem, mana_max: int) -> UsarItem | None:
+    if not personagem.inventario:
         print("Não há itens no seu inventário!")
-        print("-" * 35)
+        return None
+
+    opcoes = [
+        Choice(value=indice, name=f"{indice + 1}. {item.nome} (x{item.qtd})")
+        for indice, item in enumerate(personagem.inventario)
+    ]
+    escolha = inquirer.select(
+        message="Itens no inventário:",
+        choices=[*opcoes, Choice(value=None, name="Sair")],
+    ).execute()
+    if escolha is None or not inquirer.confirm(message="Você deseja usar o item?").execute():
+        return None
+
+    return UsarItem(personagem, personagem.inventario[escolha], mana_max)
 
 
 # === FUNÇÕES COMPLEMENTARES ===
-
-def equip(
-    personagem: Personagem | Inimigo,
-    pericia_principal: str,
-) -> float:
-    if not hasattr(personagem, "equipamento"):
-        return 1
-
-    # A leitura do campo "equipado" é a mesma da implementação original.
-    arma = inventario.equipamento.itens["Mãos"]["equipado"]
-
-    if not arma:
-        if pericia_principal == "mano a mano":
-            digitar(
-                "❌Você não tinha uma arma adequada pra esse tipo de "
-                "ataque equipada e teve que dar um soco, dano reduzido"
-            )
-        if pericia_principal == "mira":
-            digitar(
-                "❌Você não tinha uma arma adequada pra esse tipo de "
-                "ataque equipada ent pegou uma pedra no chão e jogou, "
-                "dano reduzido"
-            )
-        return 0.5
-
-    efeitos = getattr(arma, "efeitos", [])
-    pericias_arma = [efeito[0] for efeito in efeitos]
-
-    if pericia_principal in pericias_arma:
-        return 1
-
-    return 0.5
-
 
 def xp(personagem: Personagem, inimigo: Inimigo) -> None:
     xp_ganho = inimigo.xp
@@ -360,48 +127,60 @@ def xp(personagem: Personagem, inimigo: Inimigo) -> None:
     digitar(f"Você ganhou {xp_ganho} de xp")
 
 
-def adv_IA(inimigo: Inimigo, jogador: Personagem) -> None:
-    ataque(inimigo, jogador, "mano a mano")
+def adv_IA(
+    inimigo: Inimigo, jogador: Personagem, *, alvo_protegido: bool = False
+) -> None:
+    comando = AtaqueBasico(inimigo, jogador, "mano a mano", alvo_protegido=alvo_protegido)
+    _exibir_resultado(comando.executar())
 
 
-# === INTERAÇÃO COM O JOGADOR ===
+def _selecionar_comando(
+    personagem: Personagem, inimigo: Inimigo, mana_max: int
+) -> ComandoCombate | None:
+    escolha = inquirer.select(
+        message="Qual a sua próxima ação:",
+        choices=["Ataque", "Ataque Especial", "Inventário", "Esquivar"],
+    ).execute()
 
-def acoes(
-    valor: str | tuple[str, str, str],
-    personagem: Personagem,
-    inimigo: Inimigo,
-    mana_max: int,
-) -> bool:
-    if isinstance(valor, tuple):
-        tipo_acao, alcance, pericia = valor
+    if escolha == "Esquivar":
+        return Esquiva(personagem, mana_max)
+    if escolha == "Inventário":
+        return _selecionar_item(personagem, mana_max)
 
-        if tipo_acao == "Ataque Especial":
-            if alcance == "Corpo a Corpo":
-                return ataque_especial(
-                    personagem, inimigo, "mano a mano", pericia
-                )
+    alcance = inquirer.select(
+        message="Qual a sua próxima ação:",
+        choices=["Corpo a Corpo", "Longo Alcance", "Voltar"],
+    ).execute()
+    if alcance == "Voltar":
+        return None
 
-            if alcance == "Longo Alcance":
-                return ataque_especial(
-                    personagem, inimigo, "mira", pericia
-                )
+    pericia_principal = {"Corpo a Corpo": "mano a mano", "Longo Alcance": "mira"}[alcance]
+    if escolha == "Ataque":
+        return AtaqueBasico(personagem, inimigo, pericia_principal)
 
-            return False
-    else:
-        if valor == "Corpo a Corpo":
-            return ataque(personagem, inimigo, "mano a mano")
+    pericia = inquirer.select(
+        message=(
+            "Escolha qual perícia vc quer usar "
+            "para melhorar o ataque:"
+        ),
+        choices=[
+            "acrobacia",
+            "blefar",
+            "mira",
+            "diplomacia",
+            "furtividade",
+            "percepção",
+            "maos rapidas",
+            "mano a mano",
+            "resistencia",
+            "Voltar",
+        ],
+    ).execute()
 
-        if valor == "Longo Alcance":
-            return ataque(personagem, inimigo, "mira")
+    if pericia == "Voltar":
+        return None
 
-        if valor == "Inventário":
-            inv(personagem, mana_max)
-            return True
-
-        if valor == "Esquivar":
-            return esquivar(personagem, mana_max)
-
-    return False
+    return AtaqueEspecial(personagem, inimigo, pericia_principal, pericia)
 
 
 def loop_principal(
@@ -413,91 +192,17 @@ def loop_principal(
     tabelas(personagem, inimigo)
     print()
 
-    while True:
-        escolha = inquirer.select(
-            message="Qual a sua próxima ação:",
-            choices=[
-                "Ataque",
-                "Ataque Especial",
-                "Inventário",
-                "Esquivar",
-            ],
-        ).execute()
-
-        if personagem.vida_atual <= 0:
-            digitar(
-                "Seu personagem foi reduzido a um amontoado de código."
-            )
-            return
-
-        if escolha == "Ataque":
-            alcance = inquirer.select(
-                message="Qual a sua próxima ação:",
-                choices=["Corpo a Corpo", "Longo Alcance", "Voltar"],
-            ).execute()
-
-            if alcance == "Voltar":
-                continue
-
-            valor_acao = alcance
-
-        elif escolha == "Ataque Especial":
-            alcance = inquirer.select(
-                message="Qual a sua próxima ação:",
-                choices=["Corpo a Corpo", "Longo Alcance", "Voltar"],
-            ).execute()
-
-            if alcance == "Voltar":
-                continue
-
-            pericia = inquirer.select(
-                message=(
-                    "Escolha qual perícia vc quer usar "
-                    "para melhorar o ataque:"
-                ),
-                choices=[
-                    "acrobacia",
-                    "blefar",
-                    "mira",
-                    "diplomacia",
-                    "furtividade",
-                    "percepção",
-                    "maos rapidas",
-                    "mano a mano",
-                    "resistencia",
-                    "Voltar",
-                ],
-            ).execute()
-
-            if pericia == "Voltar":
-                continue
-
-            valor_acao = (escolha, alcance, pericia)
-
-        elif escolha == "Esquivar":
-            sucesso = esquivar(personagem, mana_max)
-            break
-
-        elif escolha == "Inventário":
-            inv(personagem, mana_max)
+    while personagem.vida_atual > 0 and inimigo.vida_atual > 0:
+        comando = _selecionar_comando(personagem, inimigo, mana_max)
+        if comando is None:
             continue
 
-        else:
-            valor_acao = escolha
-
-        sucesso = acoes(valor_acao, personagem, inimigo, mana_max)
-
-        if sucesso:
-            break
-
-        digitar(
-            "⚠️ Ação inválida ou mana insuficiente. "
-            "Escolha outra ação."
-        )
-        sleep(2)
-
-    if inimigo.vida_atual > 0:
-        adv_IA(inimigo, personagem)
+        resultado = comando.executar()
+        _exibir_resultado(resultado)
+        if resultado.consome_turno:
+            if personagem.vida_atual > 0 and inimigo.vida_atual > 0:
+                adv_IA(inimigo, personagem, alvo_protegido=resultado.protege_turno_inimigo)
+            return
 
 
 # === FUNÇÃO DO COMBATE ===
