@@ -102,6 +102,25 @@ def _carregar_item(dados: dict[str, Any]) -> Item:
     )
 
 
+def _carregar_equipamento(dados: object) -> dict[str, Item]:
+    if not isinstance(dados, dict):
+        return {}
+
+    itens_legados = dados.get("itens")
+    if isinstance(itens_legados, dict):
+        dados = {
+            parte: slot.get("item")
+            for parte, slot in itens_legados.items()
+            if isinstance(slot, dict) and slot.get("equipado")
+        }
+
+    return {
+        parte: _carregar_item(item)
+        for parte, item in dados.items()
+        if isinstance(item, dict)
+    }
+
+
 def carregar_personagens() -> list[Personagem]:
     personagens = []
 
@@ -110,6 +129,7 @@ def carregar_personagens() -> list[Personagem]:
             _carregar_item(item)
             for item in dados.get("inventario", [])
         ]
+        equipamento = _carregar_equipamento(dados.get("equipamento"))
 
         personagem = Personagem(
             nick=dados["nick"],
@@ -120,10 +140,7 @@ def carregar_personagens() -> list[Personagem]:
             nivel=dados.get("nivel", 1),
             inventario=inventario,
             fraquezas=dados.get("fraquezas", []),
-            equipamento=dados.get(
-                "equipamento",
-                {"maos": None},
-            ),
+            equipamento=equipamento,
             andar_esfinge_completado=dados.get(
                 "andar_esfinge_completado",
                 False,
@@ -137,7 +154,6 @@ def carregar_personagens() -> list[Personagem]:
         )
 
         campos_salvos = (
-            "pericias",
             "status",
             "mana_max",
             "vida_atual",
@@ -147,6 +163,9 @@ def carregar_personagens() -> list[Personagem]:
         for campo in campos_salvos:
             if campo in dados:
                 setattr(personagem, campo, dados[campo])
+
+        if not equipamento and "pericias" in dados:
+            personagem.pericias = dados["pericias"]
 
         if (
             "modificadores_pericias" in dados
