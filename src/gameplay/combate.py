@@ -15,6 +15,7 @@ from gameplay.comandos_combate import (
     UsarItem,
     get_nome,
 )
+from gameplay.estrategias_combate import EstrategiaAgressiva, EstrategiaIA
 from gameplay.mediador_combate import MediadorCombate
 from models.inimigo import Inimigo
 from models.personagem import Personagem
@@ -131,8 +132,7 @@ def xp(personagem: Personagem, inimigo: Inimigo) -> None:
 def _selecionar_comando_ia(
     inimigo: Inimigo, personagem: Personagem, alvo_protegido: bool
 ) -> AtaqueBasico:
-    """Seleciona o ataque corpo a corpo que o Mediator executará."""
-    return AtaqueBasico(inimigo, personagem, "mano a mano", alvo_protegido=alvo_protegido)
+    return EstrategiaAgressiva().escolher(inimigo, personagem, alvo_protegido)
 
 
 def _selecionar_comando(
@@ -195,6 +195,8 @@ def _preparar_rodada(personagem: Personagem, inimigo: Inimigo) -> None:
 def combate(
     personagem: Personagem,
     inimigo: Inimigo,
+    *,
+    estrategia_ia: EstrategiaIA | None = None,
 ) -> Personagem | Inimigo | None:
     personagem.vida_atual = (
         personagem.vida_atual
@@ -224,7 +226,7 @@ def combate(
 
     mediador = MediadorCombate(
         _selecionar_comando,
-        _selecionar_comando_ia,
+        _selecionar_comando_ia if estrategia_ia is None else estrategia_ia.escolher,
         _exibir_resultado,
         preparar_rodada=_preparar_rodada,
     )
