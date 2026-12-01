@@ -7,6 +7,7 @@ from rich import print
 import gameplay.inventario as inventario
 from catalogos import lista_inimigos, lista_itens
 from gameplay.combate import combate
+from gameplay.estrategias_combate import EstrategiaDefensiva
 from gameplay.pilhas import adicionar_ou_incrementar_item, criar_pilha, encontrar_pilha
 from models.inimigo import Inimigo
 from models.item import Item
@@ -148,7 +149,11 @@ def criar_cena_1_andar(
                             Narracao("🦇Gargula 2 apareceu, enfrente!"),
                             Combate(inimigo=gargula, ao_perder=retorno_inicio),
                             Narracao("🦇Gargula 3 apareceu, enfrente!"),
-                            Combate(inimigo=gargula, ao_perder=retorno_inicio),
+                            Combate(
+                                inimigo=gargula,
+                                ao_perder=retorno_inicio,
+                                estrategia_ia=EstrategiaDefensiva(),
+                            ),
                             recompensa,
                             IrPara("pos_1_andar"),
                         ]
