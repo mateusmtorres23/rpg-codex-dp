@@ -8,26 +8,12 @@ from rich.text import Text
 from models.item import Item
 from models.personagem import Personagem
 
-
-class Equipamento:
-    def __init__(self) -> None:
-        self.itens = {
-            "Cabeça": {"equipado": False, "item": ""},
-            "Corpo": {"equipado": False, "item": ""},
-            "Pés": {"equipado": False, "item": ""},
-            "Mãos": {"equipado": False, "item": ""},
-        }
-
-
-equipamento = Equipamento()
-escolhido = ""
+PARTES_EQUIPAMENTO = ("Cabeça", "Corpo", "Pés", "Mãos")
 
 
 def _nome_equipamento(personagem: Personagem, parte: str) -> str:
-    try:
-        return personagem.equipamento.itens[parte]["item"].nome
-    except AttributeError:
-        return ""
+    item = personagem.equipamento.get(parte)
+    return item.nome if item is not None else ""
 
 
 def _linha_equipamento(
@@ -87,58 +73,31 @@ def equips(personagem: Personagem) -> None:
 
 
 def interface_inv(personagem: Personagem) -> None:
-    global escolhido
-
-    escolhido = ""
-
     os.system("cls" if os.name == "nt" else "clear")
 
     equips(personagem)
 
-    personagem.equipamento = equipamento
-
-    disponiveis: list[Item] = []
-
     escolha = inquirer.select(
         message="Qual equipamento você deseja alterar ?",
-        choices=[
-            "Cabeça",
-            "Corpo",
-            "Pés",
-            "Mãos",
-            "Utilizaveis",
-            "Sair",
-        ],
+        choices=[*PARTES_EQUIPAMENTO, "Utilizaveis", "Sair"],
     ).execute()
 
-    for item in personagem.inventario:
-        if item.categoria == escolha:
-            disponiveis.append(item)
-
-    escolhido = escolha
-
-    opcoes = {
-        "Cabeça": equip_itens,
-        "Corpo": equip_itens,
-        "Pés": equip_itens,
-        "Mãos": equip_itens,
-        "Utilizaveis": utilizaveis,
-        "Sair": sair,
-    }
-
-    acao = opcoes.get(escolha)
-
-    if acao:
-        acao(personagem, disponiveis)
+    disponiveis = [item for item in personagem.inventario if item.categoria == escolha]
+    if escolha in PARTES_EQUIPAMENTO:
+        equip_itens(personagem, disponiveis, escolha)
+    elif escolha == "Utilizaveis":
+        utilizaveis(personagem, disponiveis)
+    elif escolha == "Sair":
+        sair(personagem, disponiveis)
 
 
 def equip_itens(
     personagem: Personagem,
     disponiveis: list[Item],
+    parte: str,
 ) -> None:
-    global escolhido
-
-    if not equipamento.itens[escolhido]["equipado"]:
+    equipado = personagem.equipamento.get(parte)
+    if equipado is None:
         if len(disponiveis) == 0:
             print(
                 "Não há nenhum equipamento "
@@ -154,7 +113,7 @@ def equip_itens(
         escolha = inquirer.select(
             message=(
                 "Qual o item que você deseja "
-                f"equipar na(o) {escolhido}: "
+                f"equipar na(o) {parte}: "
             ),
             choices=nomes_itens,
         ).execute()
@@ -164,15 +123,12 @@ def equip_itens(
             return
 
         item = disponiveis[nomes_itens.index(escolha)]
-
-        equipamento.itens[escolhido]["item"] = item
-
-        equipando(personagem, item, escolhido)
+        equipando(personagem, item, parte)
         interface_inv(personagem)
 
     else:
         print(
-            f"Não é possivel equipar um item na(o) {escolhido}"
+            f"Não é possivel equipar um item na(o) {parte}"
         )
 
         confirmar = inquirer.confirm(
@@ -180,8 +136,7 @@ def equip_itens(
         ).execute()
 
         if confirmar:
-            item = equipamento.itens[escolhido]["item"]
-            desequipando(personagem, item, escolhido)
+            desequipando(personagem, equipado, parte)
 
         interface_inv(personagem)
 
@@ -275,10 +230,8 @@ def equipando(
     item: Item,
     parte: str,
 ) -> None:
-    for efeito in item.efeitos:
-        personagem.pericias[efeito[0]] += efeito[1]
-
-    equipamento.itens[parte]["equipado"] = True
+    personagem.equipamento[parte] = item
+    personagem.calcular_pericias()
 
 
 def desequipando(
@@ -286,11 +239,9 @@ def desequipando(
     item: Item,
     parte: str,
 ) -> None:
-    for efeito in item.efeitos:
-        personagem.pericias[efeito[0]] -= efeito[1]
-
-        equipamento.itens[parte]["equipado"] = False
-        equipamento.itens[parte]["item"] = ""
+    if personagem.equipamento.get(parte) is item:
+        del personagem.equipamento[parte]
+        personagem.calcular_pericias()
 
 
 if __name__ == "__main__":
