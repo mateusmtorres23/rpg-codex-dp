@@ -64,10 +64,11 @@ class Combate(EtapaNarrativa):
     estrategia_ia: EstrategiaIA | None = None
 
     def executar(self, personagem: Personagem) -> str | None:
+        alvo = self.inimigo.clonar()
         if self.estrategia_ia is None:
-            vencedor = combate(personagem, self.inimigo)
+            vencedor = combate(personagem, alvo)
         else:
-            vencedor = combate(personagem, self.inimigo, estrategia_ia=self.estrategia_ia)
+            vencedor = combate(personagem, alvo, estrategia_ia=self.estrategia_ia)
         if vencedor == personagem:
             return None
         return self.ao_perder.executar(personagem)

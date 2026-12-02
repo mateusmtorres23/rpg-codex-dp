@@ -12,13 +12,7 @@ def encontrar_pilha(personagem: Personagem, item_base: Item) -> Item | None:
 
 
 def criar_pilha(item_base: Item, quantidade: int) -> Item:
-    return Item(
-        nome=item_base.nome,
-        efeitos=[efeito.copy() for efeito in item_base.efeitos],
-        descricao=item_base.descricao,
-        qtd=quantidade,
-        categoria=item_base.categoria,
-    )
+    return item_base.clonar(qtd=quantidade)
 
 
 def adicionar_ou_incrementar_item(
