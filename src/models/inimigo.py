@@ -24,3 +24,13 @@ class Inimigo:
         self.vida_atual = self.vida
         self.status = {"hp": self.vida, "mana": 100}
         self.pericias = {"mano a mano": self.dano}
+
+    def clonar(self) -> "Inimigo":
+        """Retorna uma cópia independente com estado reiniciado (padrão Prototype)."""
+        return Inimigo(
+            nome=self.nome,
+            dano=self.dano,
+            vida=self.vida,
+            xp=self.xp,
+            fraquezas=self.fraquezas.copy(),
+        )

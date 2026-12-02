@@ -296,7 +296,7 @@ def lore_recompensa001(personagem):
         tempo_digitar(0)
     adicionar_ou_incrementar_item(personagem, lista_itens[0], 1)
     adicionar_ou_incrementar_item(personagem, lista_itens[1], 1)
-    personagem.inventario.append(lista_itens[24])
+    personagem.inventario.append(lista_itens[24].clonar())
 
     if personagem.raca == 'elfo':
         while True:
@@ -311,17 +311,17 @@ def lore_recompensa001(personagem):
             ).execute()
 
             if opcao == "🏹 Arco Simples: Um arco leve, resistente, símbolo do treinamento élfico. Não mágico e um pouco velho, mas usável. (+1 mira)":
-                personagem.inventario.append(lista_itens[2])
+                personagem.inventario.append(lista_itens[2].clonar())
                 item_escolhido001 = '🏹 Arco Simples'
                 print()
 
             elif opcao == "🍃 Broche da Folha: broche simples que pode ajudar em interações sociais. (+1 diplomacia)":
-                personagem.inventario.append(lista_itens[3])
+                personagem.inventario.append(lista_itens[3].clonar())
                 item_escolhido001 = '🍃 Broche da Folha'
                 print()
 
             elif opcao == "🧤 Luvas Élficas surradas: leves e confortáveis, oferecem vantagem em tarefas delicadas. (+1 mãos rápidas)":
-                personagem.inventario.append(lista_itens[4])
+                personagem.inventario.append(lista_itens[4].clonar())
                 item_escolhido001 = '🧤 Luvas Élficas surradas'
                 print()
             break
@@ -339,17 +339,17 @@ def lore_recompensa001(personagem):
             ).execute()
 
             if opcao == "⚔️ Espada de combate simples: confiável e robusta, a clássica espada de aventureiro iniciante. (+1 mano a mano)":
-                personagem.inventario.append(lista_itens[5])
+                personagem.inventario.append(lista_itens[5].clonar())
                 item_escolhido001 = '⚔️ Espada de combate simples'
                 print()
 
             elif opcao == "🍀 Medalhão da Sorte: um amuleto simples que ajuda a encontrar respostas por pura sorte. (+1 percepção)":
-                personagem.inventario.append(lista_itens[6])
+                personagem.inventario.append(lista_itens[6].clonar())
                 item_escolhido001 = '🍀 Medalhão da Sorte'
                 print()
 
             elif opcao == "🥾 Botas de Couro: melhora a armadura e a resistência a terrenos difíceis (lama, neve, areia) fora de combate. (+1 resistência)":
-                personagem.inventario.append(lista_itens[7])
+                personagem.inventario.append(lista_itens[7].clonar())
                 item_escolhido001 = '🥾 Botas de Couro'
                 print()
             break
@@ -367,17 +367,17 @@ def lore_recompensa001(personagem):
             ).execute()
 
             if opcao == "🗡️ Adaga de Escamas: pequena adaga com símbolos dracônicos entalhados, item comum entre guerreiros draconianos inexperientes. (+1 mano a mano)":
-                personagem.inventario.append(lista_itens[8])
+                personagem.inventario.append(lista_itens[8].clonar())
                 item_escolhido001 = '🗡️ Adaga de Escamas'
                 print()
 
             elif opcao == "🧿 Talismã do caçador: alimenta o instinto de caça dos draconianos, os deixando mais ágeis. (+1 acrobacia)":
-                personagem.inventario.append(lista_itens[9])
+                personagem.inventario.append(lista_itens[9].clonar())
                 item_escolhido001 = '🧿 Talismã do caçador'
                 print()
 
             elif opcao == "🪨 Colar quebrado de Pedra Dracônica: pequeno pingente com uma pedra rachada da cor do dragão ancestral do personagem; Acalma o coração dos draconianos e os deixam mais sociáveis. (+1 diplomacia)":
-                personagem.inventario.append(lista_itens[10])
+                personagem.inventario.append(lista_itens[10].clonar())
                 item_escolhido001 = '🪨 Colar quebrado de Pedra Dracônica'
                 print()
             break

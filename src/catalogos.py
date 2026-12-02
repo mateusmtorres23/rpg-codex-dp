@@ -4,10 +4,14 @@ from typing import Any
 
 from models.inimigo import Inimigo
 from models.item import Item
+from models.prototipo import RegistroPrototipos
 from utills import load_infos, salvar_infos
 
 lista_itens: list[Item] = []
 lista_inimigos: list[Inimigo] = []
+
+prototipos_itens: RegistroPrototipos[Item] = RegistroPrototipos()
+prototipos_inimigos: RegistroPrototipos[Inimigo] = RegistroPrototipos()
 
 
 def _ler_registros(nome: str) -> list[dict[str, Any]]:
@@ -41,6 +45,18 @@ def carregar_itens() -> None:
     ]
 
     lista_itens[:] = itens
+    prototipos_itens.limpar()
+    for item in itens:
+        prototipos_itens.registrar(item.nome, item)
+
+
+def clonar_item(chave: int | str, *, qtd: int | None = None) -> Item:
+    if isinstance(chave, int):
+        return lista_itens[chave].clonar(qtd=qtd)
+    clone = prototipos_itens.clonar(chave)
+    if qtd is not None:
+        clone.qtd = qtd
+    return clone
 
 
 def salvar_itens() -> None:
@@ -63,6 +79,15 @@ def carregar_inimigos() -> None:
     ]
 
     lista_inimigos[:] = inimigos
+    prototipos_inimigos.limpar()
+    for inimigo in inimigos:
+        prototipos_inimigos.registrar(inimigo.nome, inimigo)
+
+
+def clonar_inimigo(chave: int | str) -> Inimigo:
+    if isinstance(chave, int):
+        return lista_inimigos[chave].clonar()
+    return prototipos_inimigos.clonar(chave)
 
 
 def salvar_inimigos() -> None:
