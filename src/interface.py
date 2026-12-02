@@ -1,4 +1,5 @@
 
+from copy import deepcopy
 from time import sleep
 
 from InquirerPy import inquirer
@@ -21,6 +22,10 @@ personagens_usuario: list[Personagem] = []
 
 usuario_logado: Usuario | None = None
 personagem_escolhido: Personagem | None = None
+
+
+class _FalhaAoSalvarProgresso(Exception):
+    pass
 
 
 def load() -> None:
@@ -166,16 +171,38 @@ class Interface:
             return
 
         global personagem_escolhido
-        personagem_escolhido = next(
-            personagem
-            for personagem in personagens_usuario
+        indice_usuario = next(
+            indice
+            for indice, personagem in enumerate(personagens_usuario)
             if personagem.nick == escolha
         )
+        personagem_escolhido = personagens_usuario[indice_usuario]
+        indice_global = personagens.index(personagem_escolhido)
+
+        def salvar_progresso(personagem: Personagem) -> None:
+            global personagem_escolhido
+
+            ficha_salva = deepcopy(personagem)
+            fichas = personagens.copy()
+            fichas[indice_global] = ficha_salva
+            try:
+                salvar_personagens(fichas)
+            except (OSError, TypeError, ValueError) as exc:
+                raise _FalhaAoSalvarProgresso from exc
+
+            personagens[indice_global] = ficha_salva
+            personagens_usuario[indice_usuario] = ficha_salva
+            personagem_escolhido = ficha_salva
 
         # Importação adiada para evitar dependências circulares.
         from story.jogo1 import iniciar_narrativa
 
-        iniciar_narrativa(personagem_escolhido)
+        # A partida altera uma cópia. As listas do menu guardam o último estado gravado.
+        try:
+            iniciar_narrativa(deepcopy(personagem_escolhido), salvar_progresso=salvar_progresso)
+        except _FalhaAoSalvarProgresso:
+            print("Não foi possível salvar o progresso. O último save válido foi mantido.")
+            input("Pressione Enter para voltar ao menu...")
 
     @staticmethod
     def visualizar_ficha() -> None:

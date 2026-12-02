@@ -2,6 +2,7 @@ from dataclasses import InitVar, dataclass, field
 from typing import ClassVar
 
 from models.item import Item
+from models.pericias import ComBonusEquipamento, PericiasBase
 
 
 @dataclass(eq=False)
@@ -15,9 +16,7 @@ class Personagem:
     nivel: int = 1
     inventario: list[Item] = field(default_factory=list)
     fraquezas: list[str] = field(default_factory=list)
-    equipamento: dict[str, object] = field(
-        default_factory=lambda: {"maos": None}
-    )
+    equipamento: dict[str, Item] = field(default_factory=dict)
 
     andar_esfinge_completado: bool = False
     andar_cupula_completado: bool = False
@@ -112,17 +111,8 @@ class Personagem:
             self.pericias["furtividade"] -= 3
 
     def calcular_pericias(self) -> None:
-        self.pericias = {
-            "acrobacia": self.atributos["destreza"],
-            "blefar": self.atributos["carisma"],
-            "mira": self.atributos["destreza"],
-            "diplomacia": self.atributos["carisma"],
-            "furtividade": self.atributos["inteligencia"],
-            "percepcao": self.atributos["inteligencia"],
-            "maos rapidas": self.atributos["destreza"],
-            "mano a mano": self.atributos["força"],
-            "resistencia": self.atributos["força"],
-        }
+        base = PericiasBase(self.atributos)
+        self.pericias = ComBonusEquipamento(base, self.equipamento).calcular()
 
     def pode_evoluir(self) -> bool:
         return (

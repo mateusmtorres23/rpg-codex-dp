@@ -6,6 +6,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Any
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -27,8 +28,14 @@ def salvar_infos(nome: str, dados: object) -> None:
     arquivo = _caminho_arquivo(nome)
     DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-    with arquivo.open("w", encoding="utf-8") as destino:
-        json.dump(dados, destino, ensure_ascii=False, indent=4)
+    destino = NamedTemporaryFile(mode="w", encoding="utf-8", dir=arquivo.parent, delete=False)
+    temporario = Path(destino.name)
+    try:
+        with destino:
+            json.dump(dados, destino, ensure_ascii=False, indent=4)
+        temporario.replace(arquivo)
+    finally:
+        temporario.unlink(missing_ok=True)
 
 
 def load_infos(nome: str) -> Any | None:

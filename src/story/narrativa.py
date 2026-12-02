@@ -6,6 +6,7 @@ from InquirerPy import inquirer
 from rich import print as rich_print
 
 from gameplay.combate import combate
+from gameplay.estrategias_combate import EstrategiaIA
 from models.inimigo import Inimigo
 from models.personagem import Personagem
 from utills import digitar
@@ -41,6 +42,14 @@ class Acao(EtapaNarrativa):
 
 
 @dataclass
+class Transicao(EtapaNarrativa):
+    funcao: Callable[[Personagem], str | None]
+
+    def executar(self, personagem: Personagem) -> str | None:
+        return self.funcao(personagem)
+
+
+@dataclass
 class IrPara(EtapaNarrativa):
     destino: str
 
@@ -52,9 +61,13 @@ class IrPara(EtapaNarrativa):
 class Combate(EtapaNarrativa):
     inimigo: Inimigo
     ao_perder: EtapaNarrativa
+    estrategia_ia: EstrategiaIA | None = None
 
     def executar(self, personagem: Personagem) -> str | None:
-        vencedor = combate(personagem, self.inimigo)
+        if self.estrategia_ia is None:
+            vencedor = combate(personagem, self.inimigo)
+        else:
+            vencedor = combate(personagem, self.inimigo, estrategia_ia=self.estrategia_ia)
         if vencedor == personagem:
             return None
         return self.ao_perder.executar(personagem)

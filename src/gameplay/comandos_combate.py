@@ -4,9 +4,9 @@ from dataclasses import dataclass
 from random import randint
 from typing import Protocol
 
-from gameplay import inventario
 from models.inimigo import Inimigo
 from models.item import Item
+from models.pericias import normalizar_pericia
 from models.personagem import Personagem
 
 
@@ -46,6 +46,21 @@ class AtaqueBasico:
         return executar_ataque(
             self.atacante, self.defensor, self.pericia_principal,
             custo_mana=5, alvo_protegido=self.alvo_protegido,
+        )
+
+
+@dataclass(frozen=True)
+class RecuperarMana:
+    inimigo: Inimigo
+
+    def executar(self) -> ResultadoAcao:
+        antes = self.inimigo.status["mana"]
+        recuperada = max(0, min(10, 100 - antes))
+        self.inimigo.status["mana"] = antes + recuperada
+        return ResultadoAcao(
+            aceita=True,
+            consome_turno=True,
+            mensagens=(f"{self.inimigo.nome} recuperou {recuperada} de mana.",),
         )
 
 
@@ -274,13 +289,12 @@ def equip(
     pericia_principal: str,
     mensagens: list[str],
 ) -> float:
-    if not hasattr(personagem, "equipamento"):
+    if isinstance(personagem, Inimigo):
         return 1
 
-    # A leitura do campo "equipado" é a mesma da implementação original.
-    arma = inventario.equipamento.itens["Mãos"]["equipado"]
+    arma = personagem.equipamento.get("Mãos")
 
-    if not arma:
+    if arma is None:
         if pericia_principal == "mano a mano":
             mensagens.append(
                 "❌Você não tinha uma arma adequada pra esse tipo de "
@@ -294,10 +308,11 @@ def equip(
             )
         return 0.5
 
-    efeitos = getattr(arma, "efeitos", [])
-    pericias_arma = [efeito[0] for efeito in efeitos]
-
-    if pericia_principal in pericias_arma:
+    if any(
+        len(efeito) == 2 and isinstance(efeito[0], str)
+        and normalizar_pericia(efeito[0]) == pericia_principal
+        for efeito in arma.efeitos
+    ):
         return 1
 
     return 0.5
