@@ -1,45 +1,5 @@
 [
     {
-        "nick": "Teste1",
-        "raca": "humano",
-        "classe": "guerreiro",
-        "xp": 0,
-        "nivel": 1,
-        "xp_para_proximo_nivel": 100,
-        "atributos": {
-            "for\u00e7a": 40,
-            "destreza": 9,
-            "constituicao": 7,
-            "carisma": 7,
-            "inteligencia": 15
-        },
-        "pericias": {
-            "acrobacia": 9,
-            "blefar": 7,
-            "mira": 9,
-            "diplomacia": 7,
-            "furtividade": 15,
-            "percepcao": 15,
-            "maos rapidas": 9,
-            "mano a mano": 40,
-            "resistencia": 40
-        },
-        "inventario": [],
-        "fraquezas": [],
-        "status": {
-            "hp": 135,
-            "mana": 100
-        },
-        "mana_max": 100,
-        "vida_atual": 135,
-        "equipamento": {
-            "maos": null
-        },
-        "andar_esfinge_completado": false,
-        "andar_cupula_completado": false,
-        "checkpoint": 0
-    },
-    {
         "nick": "Andr\u00e9",
         "raca": "humano",
         "classe": "guerreiro",
@@ -72,46 +32,6 @@
         },
         "mana_max": 100,
         "vida_atual": 135,
-        "equipamento": {
-            "maos": null
-        },
-        "andar_esfinge_completado": false,
-        "andar_cupula_completado": false,
-        "checkpoint": 0
-    },
-    {
-        "nick": "Teste2",
-        "raca": "humano",
-        "classe": "cl\u00e9rigo",
-        "xp": 0,
-        "nivel": 1,
-        "xp_para_proximo_nivel": 100,
-        "atributos": {
-            "for\u00e7a": 31,
-            "destreza": 6,
-            "constituicao": 1,
-            "carisma": 6,
-            "inteligencia": 1
-        },
-        "pericias": {
-            "acrobacia": 6,
-            "blefar": 6,
-            "mira": 6,
-            "diplomacia": 6,
-            "furtividade": 1,
-            "percepcao": 20,
-            "maos rapidas": 6,
-            "mano a mano": 31,
-            "resistencia": 31
-        },
-        "inventario": [],
-        "fraquezas": [],
-        "status": {
-            "hp": 1050,
-            "mana": 100
-        },
-        "mana_max": 100,
-        "vida_atual": 105,
         "equipamento": {
             "maos": null
         },

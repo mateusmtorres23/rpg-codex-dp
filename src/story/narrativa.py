@@ -42,6 +42,14 @@ class Acao(EtapaNarrativa):
 
 
 @dataclass
+class Transicao(EtapaNarrativa):
+    funcao: Callable[[Personagem], str | None]
+
+    def executar(self, personagem: Personagem) -> str | None:
+        return self.funcao(personagem)
+
+
+@dataclass
 class IrPara(EtapaNarrativa):
     destino: str
 

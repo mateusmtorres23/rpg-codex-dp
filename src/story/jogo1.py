@@ -1,5 +1,6 @@
 
 import time
+from collections.abc import Callable
 
 from InquirerPy import inquirer
 from rich import print
@@ -21,6 +22,7 @@ from story.narrativa import (
     IrPara,
     Narracao,
     Sequencia,
+    Transicao,
 )
 from ui.ficha import mostrar_status
 from utills import digitar, limpar_tela, tempo_digitar
@@ -91,7 +93,7 @@ def criar_cena_introducao() -> EtapaNarrativa:
             Narracao(
                 "[bold purple][Sistema Etherion Iniciado.]\n"
                 "[A única forma de liberdade é alcançar o último andar.]\n"
-                "[Progresso será perdido em caso de morte.]\n"
+                "[Ao reabrir o jogo, você retoma do último checkpoint salvo.]\n"
                 "[Boa sorte, {nick}.][/bold purple]\n",
                 com_rich=True,
             ),
@@ -123,7 +125,7 @@ def criar_cena_1_andar(
     recompensa = (
         etapa_recompensa
         if etapa_recompensa is not None
-        else Acao(lore_recompensa001)
+        else _criar_etapa_recompensa(1, lore_recompensa001)
     )
     retorno_inicio = IrPara("introducao")
 
@@ -173,7 +175,8 @@ def criar_cena_pos_1_andar() -> EtapaNarrativa:
                 '\nCom o último golpe, a última Gárgula de Dados desmorona numa cascata de fragmentos de código, dissipando-se no ar frio do Labirinto. O silêncio retorna, pesado e cheio de expectativa. Sua ficha digital pulsa com uma luz verde, sinalizando o progresso — um novo degrau conquistado na escalada rumo ao último andar. Uma mensagem aparece diante de seus olhos:'
             ),
             Narracao(
-                '[bold purple]\n[Sistema]: “Parabéns, {nick}. Andar 1 conquistado. \nLembre-se, agora não há mais volta, o que lhe resta é continuar persistindo até alcançar um ponto seguro, \nse falhar no caminho antes de alcançar um ponto seguro você terá problemas com as gárgulas novamente” [/bold purple]\n',
+                '[bold purple]\n[Sistema]: “Parabéns, {nick}. Andar 1 conquistado. '
+                'Ao retomar a partida, você volta a este ponto.”[/bold purple]\n',
                 com_rich=True,
             ),
             Narracao(
@@ -196,22 +199,86 @@ def criar_cena_pos_1_andar() -> EtapaNarrativa:
     )
 
 
-def criar_executor_ato1() -> ExecutorNarrativa:
+_CENAS_DE_RETOMADA = {
+    0: "introducao",
+    1: "pos_1_andar",
+    2: "pos_2_andar",
+    3: "andar_3",
+    4: "andar_4",
+    5: "pos_4_andar",
+    6: "fim_ato_1",
+}
+
+
+def _criar_etapa_checkpoint(
+    numero: int, salvar_progresso: Callable[[Personagem], None] | None
+) -> Acao:
+    def registrar(personagem: Personagem) -> None:
+        personagem.checkpoint = numero
+        if salvar_progresso is not None:
+            salvar_progresso(personagem)
+
+    return Acao(registrar)
+
+
+def _aguardar_recompensa(_: Personagem) -> None:
+    digitar("\nPressione ENTER para prosseguir...")
+    input("")
+
+
+def _criar_etapa_recompensa(
+    numero: int,
+    recompensa: Callable[[Personagem], None],
+    salvar_progresso: Callable[[Personagem], None] | None = None,
+) -> Sequencia:
+    return Sequencia([
+        Acao(recompensa),
+        _criar_etapa_checkpoint(numero, salvar_progresso),
+        Acao(_aguardar_recompensa),
+    ])
+
+
+def criar_executor_ato1(
+    salvar_progresso: Callable[[Personagem], None] | None = None,
+) -> ExecutorNarrativa:
+    recompensa_1 = _criar_etapa_recompensa(1, lore_recompensa001, salvar_progresso)
+    recompensa_2 = _criar_etapa_recompensa(2, lore_recompensa002, salvar_progresso)
+    recompensa_4 = _criar_etapa_recompensa(5, lore_recompensa003, salvar_progresso)
+    recompensa_kairon = _criar_etapa_recompensa(6, lore_recompensa004, salvar_progresso)
+    entrada_3 = _criar_etapa_checkpoint(3, salvar_progresso)
+    entrada_4 = _criar_etapa_checkpoint(4, salvar_progresso)
+
     return ExecutorNarrativa(
         cenas={
             "introducao": criar_cena_introducao(),
-            "andar_1": criar_cena_1_andar(),
+            "andar_1": criar_cena_1_andar(etapa_recompensa=recompensa_1),
             "pos_1_andar": criar_cena_pos_1_andar(),
-            "andar_2": Acao(lore_2_andar),
+            "andar_2": Transicao(lore_2_andar),
+            "recompensa_2": Sequencia([recompensa_2, IrPara("pos_2_andar")]),
+            "pos_2_andar": Transicao(lore_pos_2andar),
+            "entrada_3": Sequencia([entrada_3, IrPara("andar_3")]),
+            "andar_3": Transicao(lore_3_andar),
+            "entrada_4": Sequencia([entrada_4, IrPara("andar_4")]),
+            "andar_4": Transicao(lore_4_andar),
+            "recompensa_4": Sequencia([recompensa_4, IrPara("pos_4_andar")]),
+            "pos_4_andar": Transicao(lore_pos_4andar),
+            "andar_5": Transicao(lore_5_andar),
+            "recompensa_kairon": Sequencia([recompensa_kairon, IrPara("fim_ato_1")]),
+            "fim_ato_1": Acao(lore_F_andar),
         }
     )
 
 
 def iniciar_narrativa(
     personagem: Personagem,
-    cena_inicial: str = "introducao",
+    cena_inicial: str | None = None,
+    *,
+    salvar_progresso: Callable[[Personagem], None] | None = None,
 ) -> None:
-    criar_executor_ato1().executar(cena_inicial, personagem)
+    if cena_inicial is None:
+        checkpoint = min(max(personagem.checkpoint, 0), max(_CENAS_DE_RETOMADA))
+        cena_inicial = _CENAS_DE_RETOMADA[checkpoint]
+    criar_executor_ato1(salvar_progresso).executar(cena_inicial, personagem)
 
 
 def lore_introducao(personagem):
@@ -227,8 +294,6 @@ def lore_recompensa001(personagem):
     item_escolhido001 = ''
     if personagem.checkpoint >= 1:
         tempo_digitar(0)
-    personagem.checkpoint += 1
-
     adicionar_ou_incrementar_item(personagem, lista_itens[0], 1)
     adicionar_ou_incrementar_item(personagem, lista_itens[1], 1)
     personagem.inventario.append(lista_itens[24])
@@ -319,14 +384,11 @@ def lore_recompensa001(personagem):
 
     
     print(f"[bold purple][Sistema] 🪙   RECOMPENSAS: \nXp: [225] \nPoção de cura [1]\nPoção de mana [1]\nItens: 📒 Grimorio de Etherion, {item_escolhido001}[/bold purple]")
-    text_inf = ('\nPressione ENTER para prosseguir...')
-    digitar(text_inf)
-    input('')
 
 def lore_pos_1andar(personagem):
     iniciar_narrativa(personagem, cena_inicial="pos_1_andar")
     
-def lore_2_andar(personagem):
+def lore_2_andar(personagem: Personagem) -> str | None:
     limpar_tela()
     if personagem.checkpoint >= 2:
         tempo_digitar(0)
@@ -364,12 +426,8 @@ def lore_2_andar(personagem):
             limpar_tela()
             vencedor = combate(personagem, lista_inimigos[1])
             if vencedor == personagem:
-                lore_recompensa002(personagem)
-                lore_pos_2andar(personagem)
-                print()
-            else:
-                lore_introducao(personagem)
-            break
+                return "recompensa_2"
+            return None
 
 
         elif opcao == "⚡ Tentar Estabilizar o ambiente — Usar parte da sua energia para reconfigurar o campo ao seu redor, reduzindo a agressividade do inimigo. [Pontos de diplomacia necessários: 12]" and personagem.pericias['diplomacia'] >= 12:
@@ -387,15 +445,11 @@ def lore_recompensa002(personagem):
     adicionar_ou_incrementar_item(personagem, lista_itens[1], 1)
     if personagem.checkpoint >= 1:
         tempo_digitar(0)
-    personagem.checkpoint += 1
 
     print("[bold purple][Sistema] 🪙   RECOMPENSAS: \nXp: [150] \nPoção de cura [1]\nPoção de mana [1]")
-    text_inf = ('\nPressione ENTER para prosseguir...')
-    digitar(text_inf)
-    input('')
 
 
-def lore_pos_2andar(personagem):
+def lore_pos_2andar(personagem: Personagem) -> str:
     limpar_tela()
     if personagem.checkpoint >= 2:
         tempo_digitar(0)
@@ -428,19 +482,17 @@ def lore_pos_2andar(personagem):
             texto15 = ('Você não tem tempo para responder.\nA escuridão dá lugar a uma nova paisagem: O Andar 3.')
             digitar(texto15)
             time.sleep(1)
-            lore_3_andar(personagem)
-            print()
+            return "entrada_3"
 
         elif opcao == "🎒 Investigar Inventário":
             limpar_tela()
             inventario.interface_inv(personagem)
             print()
 
-def lore_3_andar(personagem):
+def lore_3_andar(personagem: Personagem) -> str | None:
     limpar_tela()
     if personagem.checkpoint >= 3:
         tempo_digitar(0)
-    personagem.checkpoint +=1
     
     texto16 = ('\nVocê atravessa o portal do Andar 3 e se encontra em uma cúpula colossal. As paredes circulares são revestidas por inúmeros cristais de dados, cada um pulsando com uma luz tênue em diferentes frequências, como batimentos digitais. O chão, liso e polido, reflete sua imagem como um espelho de mercúrio, distorcendo levemente a realidade. Não há sinal de inimigos, nem som que quebre o silêncio, exceto por um sutil zumbido de ruído branco. Contudo, uma sensação incômoda de que algo está fundamentalmente errado paira no ar. No centro da cúpula, uma estrutura imponente se ergue: uma esfinge negra, etérea e flutuante, sua forma absorvendo a pouca luz do ambiente.Uma mensagem espectral se materializa à sua frente: ')
     digitar(texto16)
@@ -477,10 +529,10 @@ def lore_3_andar(personagem):
             input("\nPressione ENTER para voltar...")
 
         elif opcao == "🧩 Enfrentar o Enigma, no qual sua capacidade de percepção determinará a dificuldade do desafio. Quanto mais aguçada sua percepção, mais claro será o caminho para a solução.":
-            lore_1_enigma(personagem)
+            return lore_1_enigma(personagem)
             
         elif opcao == "⬆️ Seguir em frente e Desistir, abandonando o enigma sem tentar, perdendo a chance de obter uma recompensa única, mas avança para o próximo andar sem sofrer penalidades.":
-            lore_4_andar(personagem)
+            return "entrada_4"
 
         elif opcao == "🎒 Investigar Inventário":
             limpar_tela()
@@ -493,7 +545,7 @@ def lore_3_andar(personagem):
 #ATRIBUTOS
 #ADICIONAR POÇOES NO INV
 #FAZER O CHECKPOINT
-def lore_1_enigma(personagem):
+def lore_1_enigma(personagem: Personagem) -> str | None:
 
     if personagem.checkpoint >= 3:
         tempo_digitar(0)
@@ -501,8 +553,7 @@ def lore_1_enigma(personagem):
     limpar_tela()
     if personagem.andar_esfinge_completado:
         print("[bold purple]⚠️ O Andar da Esfinge foi destruído por corrompimento dimensional. Você avança direto para o próximo andar...[/bold purple]")
-        lore_4_andar(personagem)
-        return
+        return "entrada_4"
     
     else:
         if personagem.pericias['percepcao'] >= 18:
@@ -518,7 +569,7 @@ def lore_1_enigma(personagem):
                 ).execute()
                 if opcao == "Um animal domesticado 🐕":
                     morte_esfinge(personagem)
-                    break
+                    return None
 
                 elif opcao == "Sua sombra 🌑":
                     texto23 = ('O silêncio na Cúpula da Percepção se quebra quando o Eco profere a resposta correta. Um zumbido suave preenche o ar, e a Esfinge Negra se inclina.')
@@ -532,11 +583,11 @@ def lore_1_enigma(personagem):
                     personagem.xp += 300
                     time.sleep(3)
                     personagem.andar_esfinge_completado = True
-                    lore_4_andar(personagem)
+                    return "entrada_4"
                     
                 elif opcao == "Um reflexo no espelho 🪞":
                     morte_esfinge(personagem)
-                    break
+                    return None
         
         elif 12 <= personagem.pericias['percepcao'] < 18:
             while True:
@@ -561,15 +612,15 @@ def lore_1_enigma(personagem):
                     personagem.xp += 300
                     time.sleep(3)
                     personagem.andar_esfinge_completado = True
-                    lore_4_andar(personagem)
+                    return "entrada_4"
 
                 elif opcao == "A sombra 🌑":
                     morte_esfinge(personagem)
-                    break
+                    return None
                     
                 elif opcao == "O tempo ⏳":
                     morte_esfinge(personagem)
-                    break
+                    return None
 
         elif personagem.pericias['percepcao'] < 12:
             while True:
@@ -584,7 +635,7 @@ def lore_1_enigma(personagem):
                 ).execute()
                 if opcao == "A essência do tempo ⏳":
                     morte_esfinge(personagem)
-                    break
+                    return None
 
                 elif opcao == "O sopro invisível do vento 🌬️":
                     texto23 = ('O silêncio na Cúpula da Percepção se quebra quando o Eco profere a resposta correta. Um zumbido suave preenche o ar, e a Esfinge Negra se inclina.')
@@ -598,11 +649,11 @@ def lore_1_enigma(personagem):
                     personagem.xp += 300
                     time.sleep(3)
                     personagem.andar_esfinge_completado = True
-                    lore_4_andar(personagem)
+                    return "entrada_4"
                     
                 elif opcao == "O pensamento eterno 🧠":
                     morte_esfinge(personagem)
-                    break
+                    return None
 
 def morte_esfinge(personagem):
     limpar_tela()
@@ -613,17 +664,13 @@ def morte_esfinge(personagem):
     text_inf = ('\nPressione ENTER para prosseguir...')
     digitar(text_inf)
     time.sleep(3)
-    personagem.andar_esfinge_completado = True
     input('')
-    limpar_tela()
-    lore_introducao(personagem)
 
 
-def lore_4_andar(personagem):
+def lore_4_andar(personagem: Personagem) -> str | None:
     limpar_tela()
     if personagem.checkpoint >= 4:
         tempo_digitar(0)
-    personagem.checkpoint+=1
     texto25 = ('Você atravessa o portal e adentra uma vasta câmara mergulhada em sombras oscilantes, onde a luz parece hesitar antes de preencher o espaço. As paredes se distorcem como se fossem feitas de líquido escuro e espelhado, refletindo imagens fragmentadas de você mesmo — rostos que sorriem, que choram, que gritam, mas que não são você. O ar pulsa com um murmúrio baixo, um coro de vozes apagadas e risadas abafadas, ecos perdidos de consciências presas que se contorcem tentando manipular a realidade ao redor. No centro da sala, três figuras espectrais surgem como sombras vivas, seus rostos mudando e se rearranjando numa dança inquietante de feições falsas e distorcidas. São os Três ceifadores da Ilusão — entidades que personificam suas dúvidas, medos e inseguranças, prontas para testar a sua mente e espírito. O silêncio é cortado por um sussurro sintético, reverberando em sua mente:')
     digitar(texto25)
 
@@ -646,11 +693,8 @@ def lore_4_andar(personagem):
         elif opcao == "⚔️ Iniciar combate - Enfrentar os Três Ceifadores da Ilusão, onde sua perícia de blefar será crucial para desmascarar as ilusões e vencer as entidades.":
             vencedor = combate(personagem, lista_inimigos[2])
             if vencedor == personagem:
-                lore_recompensa003(personagem)
-                lore_pos_4andar(personagem)
-            else:
-                lore_introducao(personagem)
-            break
+                return "recompensa_4"
+            return None
 
         elif opcao == "🎒 Investigar Inventário":
             limpar_tela()
@@ -663,7 +707,6 @@ def lore_recompensa003(personagem):
     adicionar_ou_incrementar_item(personagem, lista_itens[1], 2)
     if personagem.checkpoint >= 3:
         tempo_digitar(0)
-    personagem.checkpoint+=1
     item_escolhido002 = ''
 
     if personagem.raca == 'elfo':
@@ -752,11 +795,8 @@ def lore_recompensa003(personagem):
             
 
     print(f"[bold purple][Sistema] 🪙   RECOMPENSAS: \nXp: [280] \nPoção de cura [1]\nPoção de mana [1]\nItem: {item_escolhido002}[/bold purple]")
-    text_inf = ('\nPressione ENTER para prosseguir...')
-    digitar(text_inf)
-    input('')
 
-def lore_pos_4andar(personagem):
+def lore_pos_4andar(personagem: Personagem) -> str:
     limpar_tela()
     if personagem.checkpoint >= 4:
         tempo_digitar(0)
@@ -771,9 +811,9 @@ def lore_pos_4andar(personagem):
     print('[bold purple][Sistema] não será apenas um combate — será um teste decisivo de sua vontade, astúcia e da síntese entre sua essência e a tecnologia que o mantém vivo.[/bold purple]')
 
     time.sleep(3)
-    lore_5_andar(personagem)
+    return "andar_5"
 
-def lore_5_andar(personagem):
+def lore_5_andar(personagem: Personagem) -> str | None:
     limpar_tela()
     if personagem.checkpoint >= 5:
         tempo_digitar(0)
@@ -805,10 +845,8 @@ def lore_5_andar(personagem):
         elif opcao == "⚔️ Iniciar combate - Enfrentar Kairon, o Guardião do Abismo, na arena digital.":
             vencedor = combate(personagem, lista_inimigos[3])
             if vencedor == personagem:
-                lore_recompensa004(personagem)
-            else:
-                lore_introducao(personagem)
-            break
+                return "recompensa_kairon"
+            return None
 
         elif opcao == "🎒 Investigar Inventário":
             limpar_tela()
@@ -819,7 +857,6 @@ def lore_recompensa004(personagem):
     limpar_tela()
     if personagem.checkpoint >= 5:
         tempo_digitar(0)
-    personagem.checkpoint+=1
     adicionar_ou_incrementar_item(personagem, lista_itens[0], 5)
     adicionar_ou_incrementar_item(personagem, lista_itens[1], 5)
 
@@ -839,15 +876,12 @@ def lore_recompensa004(personagem):
         personagem.inventario.append(lista_itens[1])
 
     print(f"[bold purple][Sistema] 🪙   RECOMPENSAS: \nXp: [700] \nPoção de cura [5]\nPoção de mana [5]\nItem: {item_escolhido003}[/bold purple]")
-    text_inf = ('\nPressione ENTER para prosseguir...')
-    digitar(text_inf)
-    input('')
-    lore_F_andar(personagem)
 
 def lore_F_andar(personagem):
     limpar_tela()
     print('[bold red]ATO 1 FINALIZADO - PARA SER UM DOS PRIMEIROS A TER ACESSO AO JOGO ENVIE UM PIX DE R$50 PARA ESTE NÚMERO:[/bold red]')
     print('[bold purple]87981726381[/bold purple]')
+    input("Pressione Enter para voltar ao menu...")
 
 
 if __name__ == "__main__":
