@@ -424,7 +424,7 @@ def lore_2_andar(personagem: Personagem) -> str | None:
 
         elif opcao == "⚔️ Enfrentar o Anomalian — Confrontar a distorção com foco e resistência, dominando o combate contra uma entidade instável.":
             limpar_tela()
-            vencedor = combate(personagem, lista_inimigos[1])
+            vencedor = combate(personagem, lista_inimigos[1].clonar())
             if vencedor == personagem:
                 return "recompensa_2"
             return None
@@ -579,7 +579,7 @@ def lore_1_enigma(personagem: Personagem) -> str | None:
 
                     texto24 = ('Sua voz ecoa, sem surpresa, mas com reconhecimento. A Esfinge então se dissolve em partículas douradas, revelando a "🎭 Máscara da inverdade". O caminho para o próximo andar se abre, e Etherion aceita sua acuidade. A jornada continua, e você carrega a máscara da inverdade.')
                     digitar(texto24)
-                    personagem.inventario.append(lista_itens[11])
+                    personagem.inventario.append(lista_itens[11].clonar())
                     personagem.xp += 300
                     time.sleep(3)
                     personagem.andar_esfinge_completado = True
@@ -608,7 +608,7 @@ def lore_1_enigma(personagem: Personagem) -> str | None:
 
                     texto24 = ('Sua voz ecoa, sem surpresa, mas com reconhecimento. A Esfinge então se dissolve em partículas douradas, revelando a "🎭 Máscara da inverdade". O caminho para o próximo andar se abre, e Etherion aceita sua acuidade. A jornada continua, e você carrega a máscara da inverdade.')
                     digitar(texto24)
-                    personagem.inventario.append(lista_itens[11])
+                    personagem.inventario.append(lista_itens[11].clonar())
                     personagem.xp += 300
                     time.sleep(3)
                     personagem.andar_esfinge_completado = True
@@ -645,7 +645,7 @@ def lore_1_enigma(personagem: Personagem) -> str | None:
 
                     texto24 = ('Sua voz ecoa, sem surpresa, mas com reconhecimento. A Esfinge então se dissolve em partículas douradas, revelando a "🎭 Máscara da inverdade". O caminho para o próximo andar se abre, e Etherion aceita sua acuidade. A jornada continua, e você carrega a máscara da inverdade.')
                     digitar(texto24)
-                    personagem.inventario.append(lista_itens[11])
+                    personagem.inventario.append(lista_itens[11].clonar())
                     personagem.xp += 300
                     time.sleep(3)
                     personagem.andar_esfinge_completado = True
@@ -691,7 +691,7 @@ def lore_4_andar(personagem: Personagem) -> str | None:
             mostrar_status(personagem)
             input("\nPressione ENTER para voltar...")
         elif opcao == "⚔️ Iniciar combate - Enfrentar os Três Ceifadores da Ilusão, onde sua perícia de blefar será crucial para desmascarar as ilusões e vencer as entidades.":
-            vencedor = combate(personagem, lista_inimigos[2])
+            vencedor = combate(personagem, lista_inimigos[2].clonar())
             if vencedor == personagem:
                 return "recompensa_4"
             return None
@@ -722,17 +722,17 @@ def lore_recompensa003(personagem):
             ).execute()
 
             if opcao == "🏹 Arco Longo Élfico: Um arco elegante feito de madeira de altíssima qualidade, imbuído com encantamentos que melhoram a precisão da flechada. (+2 mira)":
-                personagem.inventario.append(lista_itens[12])
+                personagem.inventario.append(lista_itens[12].clonar())
                 item_escolhido002 = '🏹 Arco Longo Élfico'
                 print()
 
             elif opcao == "⚔️ Espada fio da lua: Espada forjada sob a lua cheia de Ilirien com corte preciso e detalhes em prata.(+2 mano a mano)":
-                personagem.inventario.append(lista_itens[13])
+                personagem.inventario.append(lista_itens[13].clonar())
                 item_escolhido002 = '⚔️ Espada fio da lua'
                 print()
 
             elif opcao == "👑 Tiara da sabedoria: Tiara perdida de antigos filósofos e pensadores elfos. Garante um aumento do raciocínio do usuário. (+2 percepção)":
-                personagem.inventario.append(lista_itens[15])
+                personagem.inventario.append(lista_itens[15].clonar())
                 item_escolhido002 = '👑 Tiara da sabedoria'
                 print()
             break
@@ -750,17 +750,17 @@ def lore_recompensa003(personagem):
             ).execute()
 
             if opcao == "🏹 X-besta: Ferramenta humana criada para competir com os arcos encantados dos elfos. (+2 mira)":
-                personagem.inventario.append(lista_itens[14])
+                personagem.inventario.append(lista_itens[14].clonar())
                 item_escolhido002 = '🏹 X-besta'
                 print()
 
             elif opcao == "🩴 Sandálias de Hermes: Sandálias que dizem ser do próprio deus grego, mas na verdade é apenas uma sandália boa para se movimentar. (+2 acrobacia)":
-                personagem.inventario.append(lista_itens[16])
+                personagem.inventario.append(lista_itens[16].clonar())
                 item_escolhido002 = '🩴 Sandálias de Hermes'
                 print()
 
             elif opcao == "🥷 Capa de ladrão: capa que ajuda o personagem a passar despercebido e aumenta o saque. (+2 mãos rápidas)":
-                personagem.inventario.append(lista_itens[17])
+                personagem.inventario.append(lista_itens[17].clonar())
                 item_escolhido002 = '🥷 Capa de ladrão'
                 print()
             break
@@ -778,17 +778,17 @@ def lore_recompensa003(personagem):
             ).execute()
 
             if opcao == "🗡️ Lança de caça: Uma lança feita pelos draconianos para arremessar. (+1 mira)":
-                personagem.inventario.append(lista_itens[18])
+                personagem.inventario.append(lista_itens[18].clonar())
                 item_escolhido002 = '🗡️ Lança de caça'
                 print()
 
             elif opcao == "🧿 Talismã da Fúria: Um talismã que deixa o personagem extremamente suscetível a raiva. Aumenta a força mas diminui a razão. (+1 mano a mano), (+1 resistência), (-2 percepção)":
-                personagem.inventario.append(lista_itens[19])
+                personagem.inventario.append(lista_itens[19].clonar())
                 item_escolhido002 = '🧿 Talismã da Fúria'
                 print()
 
             elif opcao == "🥾 Botas de Couro: melhora a armadura e a resistência a terrenos difíceis (lama, neve, areia) fora de combate. (+2 resistência)":
-                personagem.inventario.append(lista_itens[7])
+                personagem.inventario.append(lista_itens[7].clonar())
                 item_escolhido002 = '🥾 Botas de Couro'
                 print()
             break
@@ -843,7 +843,7 @@ def lore_5_andar(personagem: Personagem) -> str | None:
             mostrar_status(personagem)
             input("\nPressione ENTER para voltar...")
         elif opcao == "⚔️ Iniciar combate - Enfrentar Kairon, o Guardião do Abismo, na arena digital.":
-            vencedor = combate(personagem, lista_inimigos[3])
+            vencedor = combate(personagem, lista_inimigos[3].clonar())
             if vencedor == personagem:
                 return "recompensa_kairon"
             return None
@@ -864,16 +864,16 @@ def lore_recompensa004(personagem):
     
     if personagem.raca == 'elfo':
         item_escolhido003 = '🧥 Manto do caído'
-        personagem.inventario.append(lista_itens[1])
+        personagem.inventario.append(lista_itens[1].clonar())
             
     
     elif personagem.raca == 'humano':
         item_escolhido003 = '👹 Colar da maldade'
-        personagem.inventario.append(lista_itens[1])
+        personagem.inventario.append(lista_itens[1].clonar())
 
     elif personagem.raca == 'draconiano':
         item_escolhido003 = '🛡️ Armadura Negra Abissal:'
-        personagem.inventario.append(lista_itens[1])
+        personagem.inventario.append(lista_itens[1].clonar())
 
     print(f"[bold purple][Sistema] 🪙   RECOMPENSAS: \nXp: [700] \nPoção de cura [5]\nPoção de mana [5]\nItem: {item_escolhido003}[/bold purple]")
 
