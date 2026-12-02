@@ -28,7 +28,7 @@ class Narracao(EtapaNarrativa):
         if self.com_rich:
             rich_print(mensagem)
         else:
-            digitar(mensagem)
+            digitar(mensagem, pulavel=True)
         return None
 
 
