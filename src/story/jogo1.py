@@ -393,15 +393,15 @@ def lore_2_andar(personagem: Personagem) -> str | None:
     if personagem.checkpoint >= 2:
         tempo_digitar(0)
     texto10 = ('\nAo cruzar o limiar do primeiro andar, a estrutura muda. A luz branca e fria cede espaço a um ambiente opaco, repleto de tons azul-escuros e verdes foscos. O chão agora parece instável — como vidro rachado — refletindo sua imagem distorcida a cada passo. Fragmentos de memória flutuam ao seu redor como pedaços de dados corrompidos: rostos sem nome, vozes sem origem, sentimentos desconectados. Este é o Mar de Fragmentos — um andar onde os resíduos de antigas consciências e dados quebrados se acumulam, gerando distorções no espaço e criando ameaças imprevisíveis. Você caminha entre os escombros flutuantes quando uma nova mensagem se sobrepõe à sua visão:')
-    digitar(texto10)
+    digitar(texto10, pulavel=True)
 
     texto11 = ('Do meio da névoa de dados, surge uma nova entidade: o Anomalian, um espectro digital formado por memórias colapsadas e linhas de código expostas. Seus braços se alongam como fios rompidos, os olhos brilham com um azul pulsante e irregular. Ele não ruge... ele chia, como um arquivo corrompido tentando se reproduzir. A criatura se aproxima. Sua presença distorce os arredores. O chão treme. Sua ficha emite um alerta:')
-    digitar(texto11)
+    digitar(texto11, pulavel=True)
 
     print('\n[bold purple][Sistema: “Este andar não testa sua força, mas sua estabilidade. Fragmentos instáveis detectados. Hostilidade: Alta.”]:[/bold purple]\n')
 
     texto11 = ('Do meio da névoa de dados, surge uma nova entidade: o Anomalian, um espectro digital formado por memórias colapsadas e linhas de código expostas. Seus braços se alongam como fios rompidos, os olhos brilham com um azul pulsante e irregular. Ele não ruge... ele chia, como um arquivo corrompido tentando se reproduzir. A criatura se aproxima. Sua presença distorce os arredores. O chão treme. Sua ficha emite um alerta:')
-    digitar(texto11)
+    digitar(texto11, pulavel=True)
 
     print('\n[bold purple][Alerta: Corrupção emocional detectada. Combate iniciado.]:[/bold purple]\n')
 
@@ -454,7 +454,7 @@ def lore_pos_2andar(personagem: Personagem) -> str:
     if personagem.checkpoint >= 2:
         tempo_digitar(0)
     texto13 = ('\nO corpo disforme do Anomalian se retorce uma última vez antes de desintegrar em uma explosão silenciosa de luz azulada e linhas quebradas. Os fragmentos de memória que flutuavam ao redor cessam seu giro caótico e, por um breve instante, o Mar de Fragmentos parece calmo. As distorções cessam. A corrupção regride. Você respira — ou simula respirar. A sensação de alívio é estranhamente real. Uma nova linha de código começa a se desenhar no chão à sua frente, como uma serpente de luz, guiando-o até um anel flutuante de dados, que pulsa lentamente.')
-    digitar(texto13)
+    digitar(texto13, pulavel=True)
 
     print('\n[bold purple][Sistema: Instabilidade contida.”] \n[Sistema: Setor de Memória Intermediária desbloqueado. Andar 3 liberado.][/bold purple]')
 
@@ -475,12 +475,12 @@ def lore_pos_2andar(personagem: Personagem) -> str:
 
         elif opcao == "⬆️ Avançar para o Andar 3":
             texto13 = ('\nConforme você atravessa o anel, tudo ao redor se desfaz como uma tela sendo reinicializada. Por instantes, existe apenas escuridão e um sussurro distante — a mesma voz misteriosa de antes, ainda fragmentada, mas um pouco mais clara:')
-            digitar(texto13)
+            digitar(texto13, pulavel=True)
 
             print('"[bold blue]...Eles nos dividem por camadas... mas somos inteiros... ainda somos inteiros..."[/bold blue]')
 
             texto15 = ('Você não tem tempo para responder.\nA escuridão dá lugar a uma nova paisagem: O Andar 3.')
-            digitar(texto15)
+            digitar(texto15, pulavel=True)
             time.sleep(1)
             return "entrada_3"
 
@@ -495,22 +495,22 @@ def lore_3_andar(personagem: Personagem) -> str | None:
         tempo_digitar(0)
     
     texto16 = ('\nVocê atravessa o portal do Andar 3 e se encontra em uma cúpula colossal. As paredes circulares são revestidas por inúmeros cristais de dados, cada um pulsando com uma luz tênue em diferentes frequências, como batimentos digitais. O chão, liso e polido, reflete sua imagem como um espelho de mercúrio, distorcendo levemente a realidade. Não há sinal de inimigos, nem som que quebre o silêncio, exceto por um sutil zumbido de ruído branco. Contudo, uma sensação incômoda de que algo está fundamentalmente errado paira no ar. No centro da cúpula, uma estrutura imponente se ergue: uma esfinge negra, etérea e flutuante, sua forma absorvendo a pouca luz do ambiente.Uma mensagem espectral se materializa à sua frente: ')
-    digitar(texto16)
+    digitar(texto16, pulavel=True)
 
     print(f'\n[bold purple][Sistema] "Desafio de Integridade Perceptiva iniciado."\n[Sistema] Qualquer erro lógico nesta sala desencadeará uma reinicialização forçada do {personagem.nick}.]\n[Sistema] Recompensa única detectada [/bold purple]\n')
 
     texto17 = ('A voz da esfinge ecoa pela cúpula, grave e ressonante, parecendo vir de todos os lugares e de lugar nenhum ao mesmo tempo:')
-    digitar(texto17)
+    digitar(texto17, pulavel=True)
 
     print('[bold blue]"Viajante... Você sente a anomalia? O véu da realidade tremula aqui.\nPara avançar, seus olhos devem ver além do óbvio, sua mente deve discernir a desarmonia."[/bold blue]\n')
 
     texto18 = ('Ela se inclina ligeiramente, como se o observasse com atenção.')
-    digitar(texto18)
+    digitar(texto18, pulavel=True)
 
     print('[bold blue]"Um único erro.\nUma falha em perceber o que se esconde à plena vista... e esta existência será reescrita.\nMas para aquele que enxerga a verdade, uma recompensa aguarda." [/bold blue]\n')
 
     texto19 = ('Para superar este desafio, você precisará ser perspicaz o suficiente. É um teste de acuidade, um confronto direto com a ilusão.')
-    digitar(texto19)
+    digitar(texto19, pulavel=True)
 
     while True:
         print()
@@ -573,12 +573,12 @@ def lore_1_enigma(personagem: Personagem) -> str | None:
 
                 elif opcao == "Sua sombra 🌑":
                     texto23 = ('O silêncio na Cúpula da Percepção se quebra quando o Eco profere a resposta correta. Um zumbido suave preenche o ar, e a Esfinge Negra se inclina.')
-                    digitar(texto23)
+                    digitar(texto23, pulavel=True)
 
                     print(f'[bold blue]"{personagem.nick}... Você sim vê a verdade "[/bold blue]')
 
                     texto24 = ('Sua voz ecoa, sem surpresa, mas com reconhecimento. A Esfinge então se dissolve em partículas douradas, revelando a "🎭 Máscara da inverdade". O caminho para o próximo andar se abre, e Etherion aceita sua acuidade. A jornada continua, e você carrega a máscara da inverdade.')
-                    digitar(texto24)
+                    digitar(texto24, pulavel=True)
                     personagem.inventario.append(lista_itens[11])
                     personagem.xp += 300
                     time.sleep(3)
@@ -602,12 +602,12 @@ def lore_1_enigma(personagem: Personagem) -> str | None:
                 ).execute()
                 if opcao == "O fogo 🔥":
                     texto23 = ('O silêncio na Cúpula da Percepção se quebra quando o Eco profere a resposta correta. Um zumbido suave preenche o ar, e a Esfinge Negra se inclina.')
-                    digitar(texto23)
+                    digitar(texto23, pulavel=True)
 
                     print(f'[bold blue]"{personagem.nick}... Você sim vê a verdade "[/bold blue]')
 
                     texto24 = ('Sua voz ecoa, sem surpresa, mas com reconhecimento. A Esfinge então se dissolve em partículas douradas, revelando a "🎭 Máscara da inverdade". O caminho para o próximo andar se abre, e Etherion aceita sua acuidade. A jornada continua, e você carrega a máscara da inverdade.')
-                    digitar(texto24)
+                    digitar(texto24, pulavel=True)
                     personagem.inventario.append(lista_itens[11])
                     personagem.xp += 300
                     time.sleep(3)
@@ -639,12 +639,12 @@ def lore_1_enigma(personagem: Personagem) -> str | None:
 
                 elif opcao == "O sopro invisível do vento 🌬️":
                     texto23 = ('O silêncio na Cúpula da Percepção se quebra quando o Eco profere a resposta correta. Um zumbido suave preenche o ar, e a Esfinge Negra se inclina.')
-                    digitar(texto23)
+                    digitar(texto23, pulavel=True)
 
                     print(f'[bold blue]"{personagem.nick}... Você sim vê a verdade "[/bold blue]')
 
                     texto24 = ('Sua voz ecoa, sem surpresa, mas com reconhecimento. A Esfinge então se dissolve em partículas douradas, revelando a "🎭 Máscara da inverdade". O caminho para o próximo andar se abre, e Etherion aceita sua acuidade. A jornada continua, e você carrega a máscara da inverdade.')
-                    digitar(texto24)
+                    digitar(texto24, pulavel=True)
                     personagem.inventario.append(lista_itens[11])
                     personagem.xp += 300
                     time.sleep(3)
@@ -659,7 +659,7 @@ def morte_esfinge(personagem):
     limpar_tela()
     
     texto22 = ('O silêncio na Cúpula da Percepção a resposta é proferida. Um instante de suspense se estende, pesado com a expectativa da Esfinge Negra de Aethelgard. Mas a calma é logo rompida por um zumbido agudo, quase um chiado furioso. A Esfinge, antes imóvel, contorce sua forma etérea, e um brilho vermelho intenso pulsa em seus olhos. Não há mais perguntas. A indignação da entidade por ter recebido a alternativa incorreta é palpável, reverberando pelas paredes de cristal. Em um instante brutal, a cúpula se torna um vórtice de dados colapsados, e você é consumido pela fúria de uma verdade distorcida. A percepção falha selou seu destino: você se desintegra em um véu de ruído branco, e a escuridão o engole. Ao despertar, o Ponto de Início o aguarda, o vazio da planície se estendendo à sua frente, e a Torre de Etherion, indiferente, erguendo-se à distância. A lição é brutal: a falha na percepção não é um tropeço, é uma sentença de retorno forçado, uma repetição eterna até que a verdade seja finalmente alcançada.')
-    digitar(texto22)
+    digitar(texto22, pulavel=True)
     print(f'\n[bold red]🩸 {personagem.nick} MORREU [/bold red]\n')
     text_inf = ('\nPressione ENTER para prosseguir...')
     digitar(text_inf)
@@ -672,7 +672,7 @@ def lore_4_andar(personagem: Personagem) -> str | None:
     if personagem.checkpoint >= 4:
         tempo_digitar(0)
     texto25 = ('Você atravessa o portal e adentra uma vasta câmara mergulhada em sombras oscilantes, onde a luz parece hesitar antes de preencher o espaço. As paredes se distorcem como se fossem feitas de líquido escuro e espelhado, refletindo imagens fragmentadas de você mesmo — rostos que sorriem, que choram, que gritam, mas que não são você. O ar pulsa com um murmúrio baixo, um coro de vozes apagadas e risadas abafadas, ecos perdidos de consciências presas que se contorcem tentando manipular a realidade ao redor. No centro da sala, três figuras espectrais surgem como sombras vivas, seus rostos mudando e se rearranjando numa dança inquietante de feições falsas e distorcidas. São os Três ceifadores da Ilusão — entidades que personificam suas dúvidas, medos e inseguranças, prontas para testar a sua mente e espírito. O silêncio é cortado por um sussurro sintético, reverberando em sua mente:')
-    digitar(texto25)
+    digitar(texto25, pulavel=True)
 
     print(f'[bold purple][Sistema] {personagem.nick}, neste salão, a verdade é uma arma maleável. Use sua perícia de blefar para virar o jogo, pois nem tudo aqui pode ser enfrentado pela força bruta.[/bold purple]')
     
@@ -801,12 +801,12 @@ def lore_pos_4andar(personagem: Personagem) -> str:
     if personagem.checkpoint >= 4:
         tempo_digitar(0)
     texto27 = ('\nAs últimas sombras dos Três Juízes da Ilusão se desfazem em fragmentos cintilantes de luz distorcida, evaporando-se no ar pesado da câmara. O silêncio que se instala é profundo, quase palpável, como se o próprio tempo respirasse de forma suspensa. Sua respiração — ou o que a simula — parece o único som que permanece, um ritmo débil em meio ao vazio. O chão, antes espelhado e instável, começa a mudar lentamente. Os reflexos se apagam e, em seu lugar, surge um mosaico complexo de códigos fluindo, luzes pulsando e circuitos vibrando com uma energia ancestral. Cada fragmento conta uma história — pedaços de dados, memórias e realidades codificadas que se entrelaçam numa dança eterna. À sua frente, uma enorme porta translúcida se materializa, feita de vidro etéreo e linhas de código trançadas como veias de energia pura. Ela pulsa com uma luz vermelha profunda, quase viva, e em sua superfície, uma silhueta começa a emergir — uma forma colossal, uma fusão de carne, circuitos e magia. Uma voz ecoa no salão, reverberando dentro de sua mente como um trovão distante, fria e cheia de autoridade:')
-    digitar(texto27)
+    digitar(texto27, pulavel=True)
 
     print('\n[bold blue]"Eu sou Kairon, o Guardião do Abismo — o elo perdido entre a essência e o código.\nVocês, ecos fragmentados, se atrevem a escalar até meu domínio, desafiando a ordem que sustenta este Labirinto.\nNão é apenas sua força que será testada, mas sua própria realidade.\nProve que sua existência é mais do que ruído corrompido.\nEnfrente-me... ou seja apagado para sempre."[/bold blue]\n')
 
     texto28 = ('A porta se abre lentamente, revelando uma arena circular gigantesca, onde os dados fluem como rios de energia vermelha e negra, turbulenta e imprevisível. No centro, Kairon espera, seus olhos de um azul profundo perfurando sua consciência.')
-    digitar(texto28)
+    digitar(texto28, pulavel=True)
 
     print('[bold purple][Sistema] não será apenas um combate — será um teste decisivo de sua vontade, astúcia e da síntese entre sua essência e a tecnologia que o mantém vivo.[/bold purple]')
 
@@ -818,15 +818,15 @@ def lore_5_andar(personagem: Personagem) -> str | None:
     if personagem.checkpoint >= 5:
         tempo_digitar(0)
     texto29 = ('Você adentra o quinto andar do Labirinto Etherion, conhecido como o Abismo de Kairon — uma vastidão desolada onde a realidade se funde ao código em um cenário traiçoeiro e instável. O chão sob seus pés é uma malha vibrante de fragmentos digitais que se entrelaçam e se desfazem sem aviso, formando plataformas suspensas sobre abismos infinitos, pontes feitas de linhas de código cintilante que podem desaparecer a qualquer momento e superfícies com distorções magnéticas que interferem na sua movimentação. O ar é denso e pesado, comprimido por forças invisíveis que sugam sua energia e testam sua resistência, enquanto feixes vermelhos e negros cortam o ambiente, e ecos distorcidos de dados corrompidos zumbem em sua mente, aumentando a tensão a cada passo.')
-    digitar(texto29)
+    digitar(texto29, pulavel=True)
 
     texto30 = ('O terreno exige agilidade, atenção e equilíbrio extremo, onde um deslize pode significar queda no vazio. Nesse momento, uma mensagem surge diante de você, uma advertência do sistema:')
-    digitar(texto30)
+    digitar(texto30, pulavel=True)
 
     print('[bold purple][Sistema] — Aviso! Este andar apresenta terreno altamente instável e perigoso. \nEquipamentos que aumentem sua estabilidade e mobilidade, como botas magnéticas ou escudos estabilizadores, podem facilitar sua travessia e reduzir os riscos de queda.[/bold purple]')
 
     texto31 = ('Ciente do desafio iminente, você avança com cautela, sabendo que à frente o Guardião do Abismo, Kairon, espera para testar sua força, astúcia e capacidade de sobreviver ao caos pulsante deste labirinto fragmentado.')
-    digitar(texto31)
+    digitar(texto31, pulavel=True)
 
     while True:
         print()

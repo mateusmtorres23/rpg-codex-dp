@@ -5,9 +5,14 @@ import os
 import subprocess
 import sys
 import time
+from contextlib import nullcontext
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Any
+
+from prompt_toolkit.application import get_app_session
+from prompt_toolkit.key_binding import KeyPress
+from prompt_toolkit.keys import Keys
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
@@ -56,11 +61,32 @@ def cripto(texto: str) -> str:
     return hashlib.md5(texto.encode()).hexdigest()
 
 
-def digitar(texto: str) -> None:
-    for caractere in texto:
-        sys.stdout.write(caractere)
-        sys.stdout.flush()
-        time.sleep(delay_digitar)
+def _pressionou_enter(teclas: list[KeyPress]) -> bool:
+    if any(tecla.key == Keys.ControlC for tecla in teclas):
+        raise KeyboardInterrupt
+    return any(tecla.key in (Keys.Enter, Keys.ControlJ) for tecla in teclas)
+
+
+def digitar(texto: str, *, pulavel: bool = False) -> None:
+    """Exibe o texto gradualmente e, se habilitado, permite completá-lo com Enter."""
+    entrada = None
+    if pulavel and texto and delay_digitar > 0 and sys.stdin.isatty() and sys.stdout.isatty():
+        entrada = get_app_session().input
+
+    with entrada.raw_mode() if entrada is not None else nullcontext():
+        for indice, caractere in enumerate(texto):
+            if entrada is not None and _pressionou_enter(entrada.read_keys()):
+                sys.stdout.write(texto[indice:])
+                break
+
+            sys.stdout.write(caractere)
+            sys.stdout.flush()
+            time.sleep(delay_digitar)
+
+        if entrada is not None:
+            while teclas_pendentes := entrada.read_keys():
+                _pressionou_enter(teclas_pendentes)
+            _pressionou_enter(entrada.flush_keys())
 
     print()
 
